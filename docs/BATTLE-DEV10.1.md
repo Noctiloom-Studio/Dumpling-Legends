@@ -1,0 +1,1 @@
+Correction du mode manuel : sélection avant le combat, lancement immédiat à 100 % d'énergie (même en pause), contrôles DOM stables entre deux actions. Auto inchangé. Aucun changement de sauvegarde.
