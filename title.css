@@ -19,3 +19,11 @@ footer{text-align:center;font-size:.7rem;letter-spacing:.1em;color:#e3cda0;text-
 @media(min-width:700px){#game{height:min(100dvh,900px);box-shadow:0 0 40px #100b1b}}
 @media(max-height:500px){.title-overlay{gap:4px}.primary{min-height:44px;font-size:1.2rem}.title-actions,.subactions{gap:5px}.logo{font-size:clamp(1rem,6vh,1.8rem)}footer{font-size:.6rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.reduce-motion *{animation:none!important;transition:none!important}
+
+/* Title art: keep the original proportions and leave the foreground visible. */
+.landscape.has-art{background-position:center center}
+.logo.has-art,.heroes.has-art{background-size:contain}
+.title-overlay{background:linear-gradient(180deg,#100b1b33,transparent 30%,transparent 66%,#160f2abf)}
+.title-main{grid-template-rows:minmax(0,43fr) minmax(0,57fr);gap:0}
+.game-btn{border-radius:8px;box-shadow:inset 0 0 0 2px #24122f,inset 0 0 0 3px #a06e35,0 3px #100b1b}
+.primary{border:3px solid #ffdd96;box-shadow:inset 0 0 0 2px #754074,inset 0 0 0 5px #d8aa58,0 4px #160f2a;text-shadow:0 2px #522141}
