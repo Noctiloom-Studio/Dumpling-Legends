@@ -16,21 +16,33 @@ $('back-title').addEventListener('click',()=>{dialog.close();showScreen('title')
 $('profile-form').addEventListener('submit',e=>{e.preventDefault();const name=$('name-input').value.trim().slice(0,20);if(!name){$('notice').textContent='Choisis un nom non vide.';return;}profile.name=name;updateHUD();$('notice').textContent=save()?'Profil enregistré.':'Profil modifié pour cette session seulement : stockage indisponible.';});
 updateHUD();
 
-// La maquette HD est optionnelle : aucun blocage du jeu si l'image n'est pas encore présente.
-const titleArt=$('title-art');
-if(titleArt){const stage=titleArt.closest('.title-stage');const refreshArt=()=>{const ready=titleArt.complete&&titleArt.naturalWidth>0;titleArt.hidden=!ready;stage.classList.toggle('has-title-art',ready);};titleArt.addEventListener('load',refreshArt);titleArt.addEventListener('error',refreshArt);refreshArt();}
-
-// L'illustration complète garde son ratio d'origine et les contrôles natifs.
+// Affiche la maquette uniquement quand elle est effectivement décodée.
 const fullTitle=$('title-full');
 if(fullTitle){
   const screen=$('title-screen'),stage=fullTitle.closest('.title-stage');
-  const activateFullTitle=()=>{
-    if(!fullTitle.complete||!fullTitle.naturalWidth)return;
-    if(screen.classList.contains('has-full-art'))return;
-    stage.append(screen.querySelector('.title-head'),screen.querySelector('.title-actions'));
-    fullTitle.hidden=false;
-    screen.classList.add('has-full-art');
-  };
+  function fitTitle(){
+    if(!screen.classList.contains('has-full-art')||screen.hidden)return;
+    const style=getComputedStyle(screen);
+    const width=screen.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0);
+    const height=screen.clientHeight-parseFloat(style.paddingTop||0)-parseFloat(style.paddingBottom||0);
+    if(width<=0||height<=0)return;
+    const ratio=fullTitle.naturalWidth/fullTitle.naturalHeight;
+    const fittedWidth=Math.min(width,height*ratio);
+    stage.style.width=fittedWidth+'px';
+    stage.style.height=(fittedWidth/ratio)+'px';
+  }
+  function activateFullTitle(){
+    if(!fullTitle.complete||!fullTitle.naturalWidth||!fullTitle.naturalHeight)return;
+    if(!screen.classList.contains('has-full-art')){
+      stage.append(screen.querySelector('.title-head'),screen.querySelector('.title-actions'));
+      fullTitle.hidden=false;
+      screen.classList.add('has-full-art');
+    }
+    fitTitle();
+  }
   fullTitle.addEventListener('load',activateFullTitle);
+  window.addEventListener('resize',fitTitle);
+  if(typeof ResizeObserver==='function')new ResizeObserver(fitTitle).observe(screen);
+  $('back-title').addEventListener('click',fitTitle);
   activateFullTitle();
 }
