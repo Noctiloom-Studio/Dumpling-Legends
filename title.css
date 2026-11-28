@@ -49,3 +49,10 @@
 .title-screen.has-full-art .title-actions .primary::before,.title-screen.has-full-art .title-actions .primary::after{display:none}
 .title-screen.has-full-art :is(.title-head .icon-btn,.title-actions button):focus-visible{outline:2px solid #fff4bc;outline-offset:-3px}
 .title-screen.has-full-art :is(.title-head .icon-btn,.title-actions button):active{background:#fff3d520!important;filter:none}
+
+/* Stabilise la taille du cadre image sur les navigateurs mobiles. */
+.title-screen.has-full-art{container-type:normal;display:flex}
+.title-screen.has-full-art .title-stage{flex:none;width:min(100%,calc(min(100dvh,960px)*.562799));height:auto;max-height:none;min-height:0;aspect-ratio:941/1672}
+.title-screen.has-full-art .title-full{object-fit:contain;pointer-events:none}
+.title-screen.has-full-art .title-head,.title-screen.has-full-art .title-actions{height:100%}
+.title-screen.has-full-art .title-actions .subactions{inset:85.7% 17.5% 8.6%}
