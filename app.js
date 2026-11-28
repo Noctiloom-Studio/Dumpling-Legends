@@ -15,3 +15,7 @@ $('close-dialog').addEventListener('click',()=>dialog.close());
 $('back-title').addEventListener('click',()=>{dialog.close();showScreen('title');});
 $('profile-form').addEventListener('submit',e=>{e.preventDefault();const name=$('name-input').value.trim().slice(0,20);if(!name){$('notice').textContent='Choisis un nom non vide.';return;}profile.name=name;updateHUD();$('notice').textContent=save()?'Profil enregistré.':'Profil modifié pour cette session seulement : stockage indisponible.';});
 updateHUD();
+
+// La maquette HD est optionnelle : aucun blocage du jeu si l'image n'est pas encore présente.
+const titleArt=$('title-art');
+if(titleArt){const stage=titleArt.closest('.title-stage');const refreshArt=()=>{const ready=titleArt.complete&&titleArt.naturalWidth>0;titleArt.hidden=!ready;stage.classList.toggle('has-title-art',ready);};titleArt.addEventListener('load',refreshArt);titleArt.addEventListener('error',refreshArt);refreshArt();}
