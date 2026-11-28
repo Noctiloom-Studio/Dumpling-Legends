@@ -1,0 +1,30 @@
+/* Chantier 03 — titre. Les règles restent isolées du village. */
+.title-screen{padding: max(8px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));gap:0;overflow:auto;background:linear-gradient(180deg,#151434,#23143a 70%,#100c20)}
+.title-screen::before{display:none}
+.title-head{padding:0 12px 5px;flex-shrink:0;position:relative}
+.title-head .version{font-size:.67rem;font-weight:600;letter-spacing:.04em;color:#d9c5e1}
+.title-head .icon-btn{width:44px;height:44px;border:2px solid #d5ab61;background:linear-gradient(#624183,#2b1641);box-shadow:inset 0 0 0 2px #1f122d,0 3px 4px #0006}
+.title-stage{position:relative;width:100%;flex:1;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;isolation:isolate;overflow:hidden;background:#262044 url("assets/title-fallback.svg") center/cover no-repeat}
+.title-stage::after{content:"";position:absolute;inset:auto 0 0;height:18%;background:linear-gradient(transparent,#211336);pointer-events:none;z-index:2}
+.title-stage .logo{margin:0;position:relative;z-index:1;line-height:.98;padding:4px 8px 10px;font-family:Georgia,serif;text-shadow:0 2px #421b42,0 4px 8px #0008}
+.title-stage .logo small{font-size:clamp(.8rem,4vw,1.25rem);color:#ffe8b7;letter-spacing:.12em;margin-bottom:10px}
+.title-stage .logo strong{font-size:clamp(2rem,10vw,3.8rem);color:#ffdc8a;text-shadow:1px -1px #fff3cc,0 2px #bd793a,0 4px #66383b,0 6px #29143e}
+.title-stage .logo span{background:linear-gradient(#633984,#38204f);border:1px solid #e8ba6e;border-radius:4px;box-shadow:0 3px #24132f;color:#fff0c4;padding:6px 12px;font-size:clamp(1.15rem,6.6vw,2.1rem);letter-spacing:.14em;margin:8px auto 0;width:fit-content}
+.title-stage .scenery{flex:0 1 auto;min-height:100px;height:clamp(100px,24vh,200px);margin:0;z-index:1;max-width:100%}
+.title-stage .moon,.title-stage .mountain{display:none}
+.title-stage .hero-team{padding:8px 12px;gap:6px}
+.title-stage .bun{filter:drop-shadow(0 5px 5px #150b2d8c);border-color:#593652}
+.title-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#17112c;z-index:1}
+.title-stage.has-title-art{background:#17112c}
+.title-stage.has-title-art .logo{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.title-stage.has-title-art .scenery{display:none}
+.title-actions{position:relative;z-index:3;flex-shrink:0;max-width:390px;width:100%;padding:0 16px;margin:0 auto;gap:10px}
+.title-actions .primary{position:relative;min-height:58px;padding:8px 20px;font-family:Georgia,serif;font-size:clamp(1.55rem,7vw,2rem);font-weight:bold;letter-spacing:.02em;color:#fff1c3;border:3px solid #ffdc92;border-radius:14px;background:linear-gradient(180deg,#ab58c7 0%,#753390 42%,#4b236b 100%);box-shadow:inset 0 0 0 2px #53245e,inset 0 0 0 4px #e6a962,0 4px 0 #150d24,0 0 20px #9a4fbd55;text-shadow:0 2px 2px #33163f}
+.title-actions .primary::before,.title-actions .primary::after{content:"";position:absolute;width:9px;height:9px;left:calc(50% - 5px);background:#ffe5a2;border:1px solid #b17c42;transform:rotate(45deg);pointer-events:none}
+.title-actions .primary::before{top:-6px}.title-actions .primary::after{bottom:-6px}
+.title-actions .subactions{gap:9px}
+.title-actions .secondary{min-height:44px;font-family:Georgia,serif;font-weight:bold;font-size:clamp(.82rem,3.5vw,1rem);border:2px solid #d9b16c;border-radius:8px;background:linear-gradient(#523176,#2c1a47);box-shadow:inset 0 0 0 2px #21112e,0 3px 0 #120a21;text-shadow:0 1px #10091b}
+.title-screen .studio{flex-shrink:0;margin:13px 0 0;font-size:.78rem;letter-spacing:.12em;color:#d9c29f;display:flex;align-items:center;gap:10px}
+.title-screen .studio::before,.title-screen .studio::after{content:"";width:22px;height:1px;background:#a78a63}
+@media(min-height:800px){.title-actions .primary{min-height:68px}.title-actions{gap:13px}.title-screen .studio{margin-top:18px}}
+@media(max-height:620px){.title-head{padding-bottom:0}.title-stage{min-height:150px}.title-actions{gap:8px}.title-actions .primary{min-height:49px}.title-screen .studio{margin-top:8px}.title-stage .scenery{min-height:75px;height:85px}.title-stage .logo strong{font-size:clamp(1.8rem,8vw,3rem)}}
