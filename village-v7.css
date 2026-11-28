@@ -1,0 +1,29 @@
+/* DEV 7 — Village only; title layout unchanged. */
+.village-v7{overflow:hidden;background:#160f2a;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--gold:#e7b864}
+.village-v7 .v-icon{width:26px;height:26px;flex:none;filter:drop-shadow(0 2px 0 #1a102a)}
+.village-v7 .hud{width:100%;display:flex;gap:6px;min-width:0;background:linear-gradient(#35204f,#20142f);padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));box-shadow:0 2px 8px #120b20;z-index:2}
+.village-v7 .profile-button{border:0;background:transparent;padding:0;min-width:0;display:flex;text-align:left;gap:5px}
+.village-v7 .profile-button .v-icon{width:38px;height:38px;padding:4px;background:#573571;border:1px solid #d6ad65;border-radius:6px}
+.village-v7 .profile-text{min-width:0}.village-v7 .profile strong{font-size:.77rem}.village-v7 .wallet{gap:3px}
+.village-v7 .wallet>span{display:flex;align-items:center;gap:4px;padding:1px 5px;background:#211631}
+.village-v7 .wallet>span>span{border:0;background:none;padding:0}.village-v7 .wallet .v-icon{width:15px;height:15px}
+.village-v7 .hud .icon-btn{width:36px;flex:0 0 36px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;font-size:1.2rem}
+.village-v7 .hud .icon-btn .v-icon{width:22px;height:22px}
+.village-v7 .village-content{width:100%;max-width:none;min-height:0;overflow:hidden;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0}
+.village-world{position:relative;min-height:0;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#170e2966,transparent 35%,transparent 70%,#170e29b0),url("assets/ui/title-background.webp") center 55%/cover no-repeat;display:flex;flex-direction:column;align-items:center;padding:10px 8px}
+.village-heading{text-align:center;filter:drop-shadow(0 2px 2px #1a102b);background:linear-gradient(90deg,transparent,#21132fa8,transparent);width:100%;padding:4px 0 8px}
+.village-heading h2{font-family:Georgia,serif;color:#ffe4a3;font-size:clamp(1.15rem,5vw,1.65rem);margin:0}.village-heading>span{font-size:.67rem;color:#fff0c7}
+.village-v7 .shortcuts{width:100%;max-width:460px;gap:5px;margin-top:3px}
+.village-v7 .shortcuts button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;padding:4px 1px;font-size:clamp(.55rem,2.4vw,.72rem);background:linear-gradient(#4e3164e8,#251638e8);border-color:#d6ad65}
+.village-v7 .shortcuts .v-icon{width:23px;height:23px}.world-caption{margin-top:auto;color:#ffe2ae;font-family:Georgia,serif;font-size:.88rem;text-shadow:0 2px 3px #100a18;background:#23162cb8;border:1px solid #b68b53;padding:5px 15px;border-radius:4px}
+.village-v7 .activities{padding:9px;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));background:linear-gradient(#21162f,#160f2a);border-top:1px solid #b88e56}
+.village-v7 .tile{min-height:52px;min-width:0;padding:5px 8px;gap:8px;font-family:Georgia,serif;font-size:clamp(.85rem,3.8vw,1.1rem);background:linear-gradient(#573777,#2d1a42);border:1px solid #d9b36b;box-shadow:inset 0 0 0 2px #24132f,0 2px #10091b}
+.village-v7 .tile .v-icon{width:31px;height:31px}.village-v7 .tile>span{min-width:0;font-size:inherit}.village-v7 .tile small{font-family:system-ui,sans-serif;font-size:.61rem;line-height:1.15;margin-top:3px}
+.village-v7 .nav{gap:2px;box-shadow:0 -3px 12px #100a18;background:#241630;padding:4px max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+.village-v7 .nav-btn{min-height:54px;display:grid;align-content:center;justify-items:center;gap:3px;font-size:clamp(.59rem,2.6vw,.76rem);border-radius:5px}
+.village-v7 .nav-btn span{font-size:inherit}.village-v7 .nav-btn .v-icon{width:27px;height:27px}.village-v7 .nav-btn[aria-current=page]{background:linear-gradient(#71428f,#39234e);box-shadow:inset 0 0 0 2px #30203d}
+#village-dialog-actions{display:grid;gap:6px}#village-dialog-actions button{margin:0;display:flex;align-items:center;gap:8px;text-align:left}#village-dialog-actions .v-icon{width:22px;height:22px}
+@media(min-width:700px){.village-v7 .hud,.village-v7 .nav{padding-inline:max(12px,calc((100vw - 900px)/2))}.village-v7 .activities{padding-inline:max(12px,calc((100vw - 900px)/2));grid-template-columns:repeat(4,minmax(0,1fr))}.village-world{background-position:center 55%}}
+@media(max-height:650px){.village-v7 .tile{min-height:44px}.village-v7 .tile small{display:none}.village-v7 .activities{padding:6px;gap:5px}.village-v7 .nav-btn{min-height:46px}.village-v7 .nav-btn .v-icon{width:23px;height:23px}.village-world{padding-top:5px}.village-heading{padding:1px 0 3px}.village-v7 .shortcuts button{min-height:44px}.world-caption{font-size:.7rem}}
+@media(orientation:landscape) and (max-height:500px){.village-v7 .village-content{grid-template-columns:minmax(0,1fr) minmax(200px,32%);grid-template-rows:minmax(0,1fr)}.village-v7 .activities{grid-template-columns:1fr;align-content:center;padding:6px}.village-world{background-position:center 60%}.village-v7 .tile{min-height:44px}.village-v7 .nav-btn{min-height:44px}}
+@media(max-width:350px){.village-v7 .hud{gap:3px;padding-inline:4px}.village-v7 .hud .icon-btn{width:31px;flex-basis:31px}.village-v7 .profile-button .v-icon{width:31px;height:31px}.village-v7 .wallet{font-size:.65rem}.village-v7 .shortcuts{gap:3px}.village-v7 .tile{padding-inline:4px;gap:4px}}
