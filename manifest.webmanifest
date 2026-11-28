@@ -1,7 +1,7 @@
 {
   "name": "Dumpling Legends",
   "short_name": "Dumpling",
-  "id": "./",
+  "id": "/Dumpling-Legends/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
