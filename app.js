@@ -19,3 +19,18 @@ updateHUD();
 // La maquette HD est optionnelle : aucun blocage du jeu si l'image n'est pas encore présente.
 const titleArt=$('title-art');
 if(titleArt){const stage=titleArt.closest('.title-stage');const refreshArt=()=>{const ready=titleArt.complete&&titleArt.naturalWidth>0;titleArt.hidden=!ready;stage.classList.toggle('has-title-art',ready);};titleArt.addEventListener('load',refreshArt);titleArt.addEventListener('error',refreshArt);refreshArt();}
+
+// L'illustration complète garde son ratio d'origine et les contrôles natifs.
+const fullTitle=$('title-full');
+if(fullTitle){
+  const screen=$('title-screen'),stage=fullTitle.closest('.title-stage');
+  const activateFullTitle=()=>{
+    if(!fullTitle.complete||!fullTitle.naturalWidth)return;
+    if(screen.classList.contains('has-full-art'))return;
+    stage.append(screen.querySelector('.title-head'),screen.querySelector('.title-actions'));
+    fullTitle.hidden=false;
+    screen.classList.add('has-full-art');
+  };
+  fullTitle.addEventListener('load',activateFullTitle);
+  activateFullTitle();
+}
