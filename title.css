@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--night:#160f2a;--prune:#35204f;--gold:#d8aa58;--ivory:#fff0c8;font-family:system-ui,sans-serif;background:var(--night);color:var(--ivory)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at center,#35204f,#100b1b)}
+#game{position:relative;width:min(100%,520px);height:100vh;height:100dvh;min-height:320px;overflow:hidden;background:var(--night)}
+.screen{position:absolute;inset:0}.screen[hidden]{display:none}
+.landscape{position:absolute;inset:0;background:radial-gradient(circle at 75% 30%,#eac1a3 0 8%,transparent 8.3%),linear-gradient(155deg,transparent 55%,#443858 55.2% 72%,transparent 72.2%),linear-gradient(35deg,#282037 30%,transparent 30.2%),linear-gradient(#302043,#b17b88 50%,#443858 72%,#160f2a)}
+.landscape.has-art{background:url("assets/ui/title-background.webp") center/cover no-repeat}
+.title-overlay{position:relative;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(4px,1.3dvh,12px);padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(180deg,#100b1b66,transparent 35%,#160f2acc)}
+.topbar,.top-actions{display:flex;align-items:center;gap:8px}.topbar{justify-content:space-between}.version{font-size:.72rem;letter-spacing:.04em}
+button{font:inherit;cursor:pointer;color:var(--ivory)}button:focus-visible{outline:3px solid white;outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+.icon-btn,.game-btn{border:2px solid var(--gold);border-radius:8px;background:linear-gradient(#603987,#311b49);box-shadow:inset 0 0 0 2px #24122f,0 3px #100b1b}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;padding:10px}.icon-btn svg{width:100%;height:100%}
+.title-main{min-height:0;display:grid;grid-template-rows:minmax(0,2fr) minmax(0,3fr);align-items:center;justify-items:center;gap:4px}
+.logo{margin:0;width:100%;height:100%;display:grid;place-items:center;text-align:center;font-family:Georgia,serif;font-size:clamp(1.45rem,9vw,2.7rem);line-height:.95;color:#ffdb91;text-shadow:0 3px #35204f,0 0 12px #160f2a}
+.logo strong{display:block;font-size:1.12em}.logo.has-art{background:url("assets/ui/title-logo.webp") center/contain no-repeat}.logo.has-art .logo-fallback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.heroes{width:100%;height:100%;display:grid;place-items:center;min-height:0}.heroes svg{width:100%;height:100%;max-width:440px}.heroes.has-art{background:url("assets/ui/title-heroes.webp") center/contain no-repeat}.heroes.has-art svg{visibility:hidden}
+.title-actions{display:grid;gap:9px;width:100%;max-width:420px;justify-self:center}.subactions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.game-btn{min-height:44px;padding:8px 12px;font-family:Georgia,serif;font-weight:bold}.primary{min-height:58px;font-size:1.65rem;background:linear-gradient(#b760ce,#6a3186);border:3px solid #ffdd96;box-shadow:inset 0 0 0 2px #5b2867,inset 0 0 0 4px var(--gold),0 4px #160f2a}
+footer{text-align:center;font-size:.7rem;letter-spacing:.1em;color:#e3cda0;text-transform:uppercase}
+.village{display:grid;align-content:center;justify-items:center;text-align:center;padding:20px;background:linear-gradient(#35204f,#160f2a)}dialog{width:min(90vw,360px);padding:22px;border:2px solid var(--gold);border-radius:12px;background:var(--prune);color:var(--ivory)}dialog::backdrop{background:#100b1bcc}dialog form{display:grid;gap:12px}dialog h2,dialog p{margin:0}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:700px){#game{height:min(100dvh,900px);box-shadow:0 0 40px #100b1b}}
+@media(max-height:500px){.title-overlay{gap:4px}.primary{min-height:44px;font-size:1.2rem}.title-actions,.subactions{gap:5px}.logo{font-size:clamp(1rem,6vh,1.8rem)}footer{font-size:.6rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.reduce-motion *{animation:none!important;transition:none!important}
