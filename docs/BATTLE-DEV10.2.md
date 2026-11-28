@@ -1,0 +1,2 @@
+# DEV 10.2 — Full auto et manuel
+Le mode manuel attend chaque décision alliée selon la vitesse. Choix attaque/compétence, cible valide, confirmation. Soins et boucliers ciblent un allié, compétences offensives et attaques ciblent un ennemi vivant. Une action consomme un tour ; compétence à 100 % d'énergie. Les ennemis restent automatiques. Full auto conserve l'IA et les récompenses existantes. Changement de mode pendant le combat, pause, vitesse et sauvegardes conservés.
