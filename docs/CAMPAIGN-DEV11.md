@@ -1,0 +1,2 @@
+# DEV 11 — Campagne
+Trois chapitres de dix niveaux, boss aux niveaux 10/20/30, compositions de 1 à 5 ennemis et statistiques croissantes. Étoiles : 3 aucun KO, 2 au moins moitié survivante, 1 victoire. Meilleur score conservé. Première victoire : pièces bonus et 30 cristaux (90 boss), répétition : pièces uniquement. Déblocage séquentiel. Sauvegarde additive campaign.clears, les victoires du prototype ne débloquent pas la campagne. Moteur DEV 10.2 inchangé. Pas de coût énergétique, pas de graphismes définitifs. Test navigateur requis.
