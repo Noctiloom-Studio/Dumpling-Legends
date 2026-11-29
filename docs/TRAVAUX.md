@@ -28,7 +28,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
 | 3 | Tests et contrôles automatiques | Contrôles du commit d169764 réussis ; nouveaux contrôles sauvegarde à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
-| 5 | Refonte graphique | Les neuf chantiers de première passe sont intégrés et leurs contrôles ont réussi ; navigation globale ajoutée sur demande. Nouveaux tests à confirmer, puis validation sur appareils et production des illustrations HD définitives. | ChatGPT |
+| 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor du village intégré ; tuiles, invocation et autres illustrations à produire, validation visuelle sur appareils à confirmer. | ChatGPT |
 
 ## Tests
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 29 nov. 2026 | Contrôles GitHub navigation permanente (3adbdb9) | Réussis | Moteur et Chromium, sept résolutions, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub harmonisation (9aefaf4) | Réussis | Moteur et Chromium, sept résolutions, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub des combats (c6e87d3) | Réussis | Moteur et Chromium, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub des aventures (dcb107a) | Réussis | Moteur et Chromium, déploiement terminé |
@@ -52,7 +53,8 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
-| 29 nov. 2026 | ChatGPT | Navigation principale permanente sur tous les écrans de jeu, hors titre ; confirmation d’abandon et protection des résultats non enregistrés ; audit des transitions | Parcours directs et refus d’abandon ajoutés, anciennes vérifications conservées | CI et déploiement à confirmer |
+| 29 nov. 2026 | ChatGPT | Phase HD : illustration originale du village, WebP 1672 × 941, 445 250 octets, fond titre conservé en secours | Empreinte Git du fichier identique ; contrôle Chromium de chargement et dimensions ajouté | CI, rendu visuel et validation propriétaire à confirmer |
+| 29 nov. 2026 | ChatGPT | Navigation principale permanente sur tous les écrans de jeu, hors titre ; confirmation d’abandon et protection des résultats non enregistrés ; audit des transitions | Contrôles GitHub et Chromium réussis (3adbdb9) | Validation visuelle sur appareils à confirmer |
 | 29 nov. 2026 | ChatGPT | Harmonisation finale : en-têtes, dialogues, missions, marges du village, charte commune, contrôles responsive élargis et vérification des ressources CSS | Contrôles GitHub et Chromium réussis (9aefaf4) | Validation visuelle sur appareils et assets HD à produire |
 | 29 nov. 2026 | ChatGPT | Refonte des combats : arènes contextualisées, indicateurs, retours visuels par tour, résultat victoire/défaite et réduction des animations ; moteur inchangé | Contrôles GitHub et Chromium réussis (c6e87d3) | Rendu visuel à confirmer |
 | 29 nov. 2026 | ChatGPT | Refonte des aventures : sept décors SVG pixelisés, chemin de campagne, quatre donjons et trois portraits de raid, panneaux adaptés aux écrans | Contrôles GitHub et Chromium réussis (dcb107a) | Rendu visuel à confirmer |

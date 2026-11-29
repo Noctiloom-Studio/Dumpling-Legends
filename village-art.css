@@ -18,9 +18,9 @@
 .village-v7 .wallet>span{border-color:#876748;background:#120d20;border-radius:4px}
 .village-v7 .hud .icon-btn{border-color:#8f6c55;background:linear-gradient(#3c284b,#24182f);border-radius:4px}
 .village-v7 .village-world{
-  background-image:linear-gradient(180deg,#170e29ad 0%,#170e2922 29%,transparent 55%,#170e2955 78%,#170e29bd 100%),url("assets/ui/title-background.webp");
-  background-position:center,center 55%;
-  background-size:cover;
+  background-image:linear-gradient(180deg,#170e29ad 0%,#170e2922 29%,transparent 55%,#170e2955 78%,#170e29bd 100%),url("assets/ui/village-hd.webp"),url("assets/ui/title-background.webp");
+  background-position:center,center 55%,center 55%;
+  background-size:cover,cover,cover;
   padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
 }
 .village-v7 .village-heading{
@@ -92,7 +92,7 @@
   .village-v7 .activities{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:max(12px,calc((100vw - 1060px)/2))}
   .village-v7 .tile[data-dialog="campaign"]{grid-column:auto}
   .village-v7 .tile,.village-v7 .tile[data-dialog="campaign"]{min-height:92px}
-  .village-v7 .village-world{background-position:center,center 56%}
+  .village-v7 .village-world{background-position:center,center 56%,center 56%}
 }
 @media(max-height:650px){
   .village-v7 .tile,.village-v7 .tile[data-dialog="campaign"]{min-height:48px}
