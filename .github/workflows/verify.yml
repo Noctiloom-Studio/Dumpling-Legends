@@ -1,0 +1,27 @@
+name: Contrôles du jeu
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Vérifier le moteur et les références
+        run: node tests/regression.mjs
+      - name: Installer Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Tester sur Chromium
+        run: |
+          python3 -m http.server 8000 > /tmp/dumpling-http.log 2>&1 &
+          node tests/browser.mjs

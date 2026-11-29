@@ -8,7 +8,7 @@ Qui travaille sur quoi en ce moment. Consulter cette liste **avant de modifier u
 
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-| 29 nov. 2026 | ChatGPT | DEV 17 (réglages de session), 18 (audit/optimisation), 19 (tests) ; création prévue du workflow de contrôle, sans déploiement | index.html, app, moteur de combat/campagne, CSS, tests, .github/workflows | 
+|  |  |  |  |
 
 ## Erreurs remontées
 
@@ -24,9 +24,9 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Priorité | Sujet | Détail | Qui |
 | --- | --- | --- | --- |
-| 1 | Version affichée | « v0.1.0 · DEV » et « v0.1.0 (Alpha) » : à retirer (règle : aucun numéro de version) (T-044) | ChatGPT |
+| 1 | DEV 17 : sauvegardes | Export/import et préférences persistantes : accord spécifique attendu ; aucune modification du stockage | Propriétaire |
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
-| 3 | Tests et contrôles automatiques | Aucun test ni workflow pour l'instant : en créer (syntaxe JavaScript, fichiers référencés, sauvegarde) | Claude |
+| 3 | Tests et contrôles automatiques | Suite moteur et workflow de contrôle ajoutés ; résultat GitHub et navigateur à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
 
 ## Tests
@@ -35,7 +35,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
-| 29 nov. 2026 | Aucun | Aucun test | À créer |
+| 29 nov. 2026 | Suite moteur et syntaxe JS | 248 assertions, 118 simulations réussies | Exécution du moteur dans le contexte JavaScript ; workflow et navigateur à vérifier |
 
 ## Journal
 
@@ -43,4 +43,5 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 29 nov. 2026 | ChatGPT | DEV 17 réglages de session, DEV 18 équilibrage et optimisation, DEV 19 contrôles | 248 assertions ; 118 combats ; syntaxe ; identifiants ; sauvegarde inchangée | Import/export en attente d’accord ; navigateur et CI à confirmer |
 | 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |
