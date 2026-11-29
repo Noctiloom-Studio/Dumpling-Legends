@@ -11,3 +11,7 @@ Direction artistique : pixel art HD, fantasy asiatique, héros chibi, interface 
 Priorité : écran titre, village principal et bannières d'invocation, puis héros, équipe, carte, combat, récompenses et activités.
 
 Les maquettes graphiques précèdent l'intégration fonctionnelle du jeu.
+
+## Licence
+
+Le dépôt est public pour consultation, mais **Dumpling Legends n'est pas un logiciel libre** : le code, les visuels, les personnages et les textes restent la propriété de Noctiloom Studio et ne peuvent être copiés, redistribués ni réutilisés sans autorisation écrite. Voir le fichier [LICENSE](LICENSE).
