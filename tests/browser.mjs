@@ -14,6 +14,21 @@ try {
   for(const item of layout)assert.ok(item.visible,'Commande visible : '+item.label);
   for(const name of ['campaign','dungeons','raid'])assert.match(await village.locator('.tile[data-dialog="'+name+'"]').evaluate(el=>getComputedStyle(el).backgroundImage),/village-.*\.svg/,'Illustration de '+name);
 
+  await page.locator('[data-dialog="summon"]').click();
+  const summon=page.locator('#summon-view');await summon.waitFor({state:'visible'});
+  assert.equal(await summon.locator('.banner-heroes .hero-card').count(),2,'Deux héros vedettes');
+  assert.match(await summon.locator('.banner').evaluate(el=>getComputedStyle(el).backgroundImage),/summon-sanctuary\.svg/);
+  const loaded=await page.evaluate(async()=>{const image=new Image();image.src='assets/ui/summon-sanctuary.svg';await image.decode();return image.naturalWidth>0;});
+  assert.ok(loaded,'Illustration du sanctuaire chargée');
+  for(const id of ['rates-button','summon-one','summon-ten','daily-claim','open-collection']){
+    const within=await page.locator('#'+id).evaluate(el=>{const r=el.getBoundingClientRect(),v=el.closest('#summon-view').getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=v.left-1&&r.right<=v.right+1&&r.top>=v.top-1&&r.bottom<=v.bottom+1;});
+    assert.ok(within,'Commande invocation visible : '+id);
+  }
+  await page.locator('#rates-button').click();await page.locator('#gacha-rates').waitFor({state:'visible'});
+  await page.locator('#gacha-rates button').click();
+  await page.locator('#open-collection').click();await page.locator('#collection-view').waitFor({state:'visible'});
+  await page.locator('#collection-summon').click();await summon.waitFor({state:'visible'});
+  await page.locator('#gacha-back').click();await village.waitFor({state:'visible'});
   await page.locator('[data-dialog="campaign"]').click();await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');await page.locator('#battle-start').click();
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');
