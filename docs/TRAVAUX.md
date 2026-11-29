@@ -28,7 +28,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
 | 3 | Tests et contrôles automatiques | Contrôles du commit d169764 réussis ; nouveaux contrôles sauvegarde à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
-| 5 | Refonte graphique | Village, invocation, héros, collection, équipe, équipements, forge et aventures : premières passes intégrées ; illustrations finales HD et validation visuelle à poursuivre ; puis combats et harmonisation. | ChatGPT |
+| 5 | Refonte graphique | Village, invocation, héros, collection, équipe, équipements, forge, aventures et combats : premières passes intégrées ; illustrations finales HD et validation visuelle à poursuivre ; puis harmonisation. | ChatGPT |
 
 ## Tests
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 29 nov. 2026 | Contrôles GitHub des aventures (dcb107a) | Réussis | Moteur et Chromium, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub inventaire et forge (50a3076) | Réussis | Moteur et Chromium, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub collection et équipe (4bb0e5c) | Réussis | Moteur et Chromium, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub des héros (5e1e854) | Réussis | Moteur et Chromium, déploiement terminé |
@@ -49,7 +50,8 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
-| 29 nov. 2026 | ChatGPT | Refonte des aventures : sept décors SVG pixelisés, chemin de campagne, quatre donjons et trois portraits de raid, panneaux adaptés aux écrans | Tests de navigation, décors et boss ajoutés | CI et rendu visuel à confirmer |
+| 29 nov. 2026 | ChatGPT | Refonte des combats : arènes contextualisées, indicateurs, retours visuels par tour, résultat victoire/défaite et réduction des animations ; moteur inchangé | Contrôles de l’arène et des retours visuels ajoutés | CI et rendu visuel à confirmer |
+| 29 nov. 2026 | ChatGPT | Refonte des aventures : sept décors SVG pixelisés, chemin de campagne, quatre donjons et trois portraits de raid, panneaux adaptés aux écrans | Contrôles GitHub et Chromium réussis (dcb107a) | Rendu visuel à confirmer |
 | 29 nov. 2026 | ChatGPT | Refonte inventaire et forge : douze icônes SVG originales, cadres de rareté, niveaux de forge et panneaux responsive | Contrôles GitHub et Chromium réussis (50a3076) | Rendu visuel à confirmer |
 | 29 nov. 2026 | ChatGPT | Refonte collection, fiches et équipe : progression visuelle, grille responsive, panneaux de statistiques, formation et réserve ; logique de jeu inchangée | Contrôles GitHub et Chromium réussis (4bb0e5c) | Rendu visuel à confirmer |
 | 29 nov. 2026 | ChatGPT | Douze portraits SVG individuels, partagés entre invocation, collection, équipe et combat ; sprites adverses conservés | Contrôles GitHub et Chromium réussis (5e1e854) | Validation visuelle et portraits HD définitifs à produire |

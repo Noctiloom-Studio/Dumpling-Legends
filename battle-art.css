@@ -1,0 +1,70 @@
+/* Arènes et retours visuels : aucun changement de calcul ni de cadence. */
+.battle-screen{background:radial-gradient(ellipse at top,#39294a,#160f25 75%)}
+.battle-screen .gacha-header{background:linear-gradient(#302040,#1b142c);border-color:#d7ad70}
+.battle-screen .battle-content{width:min(100%,1080px);padding:10px max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom))}
+#battle-setup{display:grid;gap:10px}
+#battle-setup h3,#battle-setup p{margin:0}
+#battle-setup .battle-brief{
+ min-height:150px;display:flex;flex-direction:column;justify-content:end;gap:6px;padding:12px;
+ background:linear-gradient(180deg,#20142b11,#1d132bd9),var(--adventure-art) center/cover no-repeat;
+ border:1px solid #c69b65;border-radius:5px;box-shadow:inset 0 0 0 3px #24162e
+}
+.battle-brief h3{font-size:clamp(1.25rem,5vw,1.8rem);text-shadow:0 2px 3px #10091b}
+#battle-preview{padding:9px 5px;border:1px solid #967251;border-radius:5px;background:#23182f}
+#battle-setup .battle-mode-label{margin:0;padding:8px;background:#271b35;border:1px solid #95714f;border-radius:4px}
+#battle-setup .summon-actions button{border-radius:4px}
+#battle-live{display:grid;gap:7px}
+#battle-live .battle-controls button{border-radius:4px;background:linear-gradient(#49345f,#281b39)}
+#battle-live .battle-controls button[aria-pressed=true]{border-color:#e7b864;background:#624087}
+.battle-arena{
+ position:relative;isolation:isolate;display:grid;gap:6px;padding:9px 5px;
+ border:1px solid #c69b65;border-radius:5px;box-shadow:inset 0 0 0 3px #24162e;
+ background:linear-gradient(180deg,#171125a6,#171125bb 46%,#1711258c 57%,#171125dc),var(--adventure-art) center/cover no-repeat;
+}
+.battle-arena h3{font-size:.92rem;margin:0 3px;color:#ffe1a0;text-shadow:0 1px 3px #10091b}
+.battle-arena .battle-row{display:flex;justify-content:center;align-items:stretch;gap:4px}
+.battle-arena .battle-unit{flex:1 1 0;max-width:155px;position:relative;min-width:0;padding:5px 3px;gap:3px;border-radius:4px;background:linear-gradient(#392a4ad9,#21172eea);box-shadow:inset 0 0 0 1px #21142c}
+#battle-enemies .battle-unit{border-color:#a96d72;background:linear-gradient(#4b2d40db,#291a30eb)}
+#battle-enemies.raid-enemies .battle-unit{flex:0 1 170px;max-width:170px}
+.battle-arena .battle-unit svg{height:clamp(43px,8.5dvh,82px);max-width:95px;filter:drop-shadow(0 3px 1px #120a1c)}
+#battle-enemies.raid-enemies svg[data-raid-art]{height:clamp(60px,13dvh,112px);max-width:128px}
+.battle-arena .battle-unit strong{color:#fce8cc}
+.battle-arena .battle-unit.ko{opacity:.42;filter:grayscale(.7)}
+.battle-arena .battle-unit.acting,.battle-arena .battle-unit.current-turn{border-color:#f6d18b;box-shadow:inset 0 0 0 1px #f6d18b,0 0 7px #f6d18b55}
+.battle-arena .battle-unit.selected-target{border:2px solid #ffe6a1;background:#5d456b}
+.battle-arena .battle-unit.targetable:not(.selected-target){border-color:#e2bf7b}
+.battle-meter{height:7px;border:1px solid #9a795866;background:#160e24;border-radius:1px}
+.battle-meter.hp span{background:linear-gradient(#a6d9ac,#57956f)}
+#battle-enemies .battle-meter.hp span{background:linear-gradient(#e7a59a,#ad575e)}
+.battle-meter.energy span{background:linear-gradient(#c4b1f1,#8864cc)}
+.battle-unit[data-energy-ready=true] .battle-meter.energy span{background:#e8c16f}
+.battle-unit[data-shield=true] .battle-meter.hp{border-color:#a8cdf1}
+.battle-unit .battle-energy-value{min-height:1.9em}
+.battle-arena .battle-target{border-radius:3px;font-size:.63rem}
+.battle-event{margin:0;min-height:40px;padding:7px 5px;background:#1d132be8;border-color:#967251;border-radius:4px;line-height:1.3}
+.battle-effect{position:absolute;left:2px;right:2px;top:3px;z-index:2;pointer-events:none;color:#ffd2bd;font-size:clamp(.65rem,2.4vw,1rem);font-weight:800;text-shadow:0 1px 2px #10091b,0 2px #10091b;opacity:0}
+.battle-effect[data-kind=heal]{color:#b4edb9}
+.battle-effect[data-kind=shield]{color:#b9dcff}
+.battle-effect[data-kind=skill]{color:#ffe0a2}
+.battle-effect.is-visible{animation:combat-float .42s ease-out both}
+@keyframes combat-float{0%{opacity:1;transform:translateY(4px)}65%{opacity:1}100%{opacity:0;transform:translateY(-9px)}}
+.battle-arena .battle-unit[data-impact=hit] svg{animation:combat-impact .22s ease-out}
+.battle-arena .battle-unit[data-impact=skill] svg{animation:combat-skill .35s ease-out}
+.battle-arena .battle-unit[data-impact=heal] svg,.battle-arena .battle-unit[data-impact=shield] svg{animation:combat-support .35s ease-out}
+@keyframes combat-impact{50%{transform:translateX(2px);filter:brightness(1.3)}}
+@keyframes combat-skill{50%{filter:drop-shadow(0 0 5px #ffe0a2) brightness(1.15)}}
+@keyframes combat-support{50%{filter:drop-shadow(0 0 5px #a9e3ca)}}
+#manual-controls{margin:0;border-radius:5px;background:linear-gradient(#382743,#23182f)}
+.battle-history{background:#21162e;border-radius:4px}
+#battle-result{max-width:640px;margin:auto;display:grid;gap:12px;padding:20px 12px;border:1px solid #c69b65;border-radius:5px;background:radial-gradient(ellipse at top,#5d4249,#24182f 70%);box-shadow:inset 0 0 0 3px #24162e}
+#battle-result[data-outcome=defeat]{background:radial-gradient(ellipse at top,#414057,#24182f 70%);border-color:#927b9c}
+#battle-result h3,#battle-result p{margin:0}
+#battle-result .result-emblem{font-size:2rem;color:#ffe1a0;line-height:1}
+#battle-result[data-outcome=defeat] .result-emblem{color:#b9a7ce}
+#battle-result .primary{margin:0;border-radius:4px}
+#battle-result .summon-actions button{border-radius:4px}
+@media(min-width:700px){.battle-arena{padding:12px;gap:8px}.battle-arena .battle-row{gap:9px}.battle-arena .battle-unit{padding:7px}.battle-arena .battle-unit strong{font-size:.85rem}#battle-setup .battle-brief{min-height:190px}}
+@media(max-height:650px){.battle-arena{gap:4px;padding:5px 3px}.battle-arena .battle-unit svg{height:38px}.battle-arena .battle-unit{padding:3px 2px}.battle-arena .battle-unit .battle-energy-value{min-height:1.1em}#battle-setup .battle-brief{min-height:100px}}
+@media(prefers-reduced-motion:reduce){.battle-effect.is-visible{animation:none;opacity:1}.battle-arena .battle-unit svg{animation:none!important}}
+.reduced-motion .battle-effect.is-visible{animation:none;opacity:1}
+.reduced-motion .battle-arena .battle-unit svg{animation:none!important}
