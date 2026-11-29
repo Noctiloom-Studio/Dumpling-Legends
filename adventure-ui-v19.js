@@ -68,3 +68,44 @@ $('raid-enter').addEventListener('click',()=>openRaidBattle(raidId,raidLevel));$
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle?.status==='running'&&!battleScreen.hidden){battlePaused=true;stopBattleTimer();renderBattle();}});
 $('battle-log').closest('details').addEventListener('toggle',()=>{if(battle&&$('battle-log').closest('details').open)$('battle-log').replaceChildren(...battle.log.map(s=>textNode('li',s)));});
+
+
+// Navigation principale : les transitions réutilisent les écrans et protections existants.
+function allowGlobalDeparture(){
+ if(battleScreen.hidden)return true;
+ if(battle?.status==='running'&&!window.confirm('Abandonner ce combat sans récompense ?'))return false;
+ if(battle&&battle.status!=='running'&&!battleSaved&&!window.confirm('Quitter sans enregistrer le résultat ?'))return false;
+ stopBattleTimer();battle=null;resetManual();battleScreen.hidden=true;return true;
+}
+function navigateGlobalHome(which){
+ if(!allowGlobalDeparture())return;
+ if(dialog.open)dialog.close();
+ showScreen(which);
+}
+const beforeGlobalNavigation=openDialog;
+openDialog=function(kind,label){
+ if(['heroes','summon','inventory','quests','rewards','campaign','dungeons','raid'].includes(kind)&&!allowGlobalDeparture())return;
+ // Une fenêtre modale ne doit pas laisser un combat avancer derrière elle.
+ if(['menu','settings','account','news'].includes(kind)&&!battleScreen.hidden&&battle?.status==='running'){
+  battlePaused=true;stopBattleTimer();renderBattle();
+ }
+ return beforeGlobalNavigation(kind,label);
+};
+function syncGlobalNavigation(){
+ const nav=$('global-nav');
+ nav.hidden=!$('title-screen').hidden;
+ let current='home';
+ if(!$('gacha-screen').hidden){
+  if(!$('summon-view').hidden||!$('result-view').hidden)current='summon';
+  else if(!$('inventory-view').hidden||!$('forge-view').hidden)current='inventory';
+  else if(!$('missions-view').hidden)current='menu';
+  else current='heroes';
+ }
+ for(const button of nav.querySelectorAll('button')){
+  const key=button.dataset.dialog||'home';
+  if(key===current)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ }
+}
+const navObserver=new MutationObserver(syncGlobalNavigation);
+for(const node of document.querySelectorAll('#game > .screen,#gacha-screen > .gacha-view'))navObserver.observe(node,{attributes:true,attributeFilter:['hidden']});
+syncGlobalNavigation();

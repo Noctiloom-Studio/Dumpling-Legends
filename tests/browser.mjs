@@ -9,11 +9,25 @@ try {
   await page.locator('#title-screen [data-dialog="settings"]').click();await page.locator('#setting-mode').selectOption('manual');await page.locator('#setting-speed').selectOption('4');await page.locator('#setting-fullscreen').uncheck();await page.locator('#setting-motion').check();await page.locator('#settings-close').click();
   await page.locator('#play').click();await page.locator('#village-screen').waitFor({state:'visible'});
   const village=page.locator('#village-screen');
-  const layout=await village.evaluate(el=>{const frame=el.getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.nav .nav-btn,.shortcuts button')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
+  const layout=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
   assert.equal(layout.length,12,'Toutes les commandes du village');
   for(const item of layout)assert.ok(item.visible,'Commande visible : '+item.label);
   for(const name of ['campaign','dungeons','raid'])assert.match(await village.locator('.tile[data-dialog="'+name+'"]').evaluate(el=>getComputedStyle(el).backgroundImage),/village-.*\.svg/,'Illustration de '+name);
 
+  const nav=page.locator('#global-nav');
+  const assertNav=async current=>{
+    await nav.waitFor({state:'visible'});
+    assert.equal(await nav.locator('button').count(),5);
+    assert.equal(await nav.locator('[aria-current="page"]').count(),1);
+    assert.equal(await nav.locator('[aria-current="page"]').evaluate(el=>el.dataset.dialog||'home'),current);
+    const separated=await nav.evaluate(el=>{const r=el.getBoundingClientRect(),screen=[...document.querySelectorAll('#game > .screen')].find(s=>!s.hidden);return !!screen&&screen.getBoundingClientRect().bottom<=r.top+1&&r.bottom<=document.getElementById('game').getBoundingClientRect().bottom+1;});
+    assert.ok(separated,'Navigation séparée du contenu');
+  };
+  await assertNav('home');
+  await nav.locator('[data-dialog="heroes"]').click();await page.locator('#collection-view').waitFor({state:'visible'});await assertNav('heroes');
+  await nav.locator('[data-dialog="inventory"]').click();await page.locator('#inventory-view').waitFor({state:'visible'});await assertNav('inventory');
+  await nav.locator('[data-dialog="summon"]').click();await assertNav('summon');
+  await nav.locator('#village-home').click();await village.waitFor({state:'visible'});await assertNav('home');
   await page.locator('[data-dialog="summon"]').click();
   const summon=page.locator('#summon-view');await summon.waitFor({state:'visible'});
   assert.equal(await summon.locator('.banner-heroes .hero-card').count(),2,'Deux héros vedettes');
@@ -94,12 +108,13 @@ try {
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
   assert.equal(await page.locator('#battle-allies .battle-unit').count(),5);
   assert.ok(await page.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène sans débordement horizontal');
-  await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
+  await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();
   await page.locator('.battle-effect.is-visible').waitFor({state:'attached'});
   assert.equal(await page.locator('.battle-effect.is-visible').count(),1,'Un retour visuel du dernier tour');
   assert.ok(await page.locator('.battle-effect.is-visible').textContent(),'Valeur de l’impact');
   await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');assert.equal(await page.locator('#battle-result').getAttribute('data-outcome'),'victory');
+  await assertNav('home');
   await page.locator('#battle-village').click();await page.locator('#campaign-back').click();await page.locator('[data-dialog="inventory"]').click();const inventory=page.locator('#inventory-view');
   await inventory.waitFor({state:'visible'});
   assert.ok(await inventory.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Inventaire sans débordement horizontal');
@@ -115,6 +130,7 @@ try {
   assert.equal(await page.locator('#forge-list svg[data-equipment-art]').count(),forgeCards);
   assert.equal(await page.locator('#forge-list .forge-level span').count(),forgeCards*5);
   await page.locator('#forge-list button:not(:disabled)').first().click();await page.locator('#forge-status').getByText('Modification enregistrée.').waitFor();await page.locator('#gacha-back').click();await page.locator('[data-dialog="quests"]').click();await page.locator('#missions-daily').click();assert.equal(await page.locator('#missions-daily').isDisabled(),true);
+  await nav.locator('[data-dialog="menu"]').click();await page.locator('#back-title').click();await nav.waitFor({state:'hidden'});
   await page.reload();await page.locator('#title-screen [data-dialog="settings"]').click();assert.equal(await page.locator('#setting-mode').inputValue(),'manual');assert.equal(await page.locator('#setting-speed').inputValue(),'4');assert.equal(await page.locator('#setting-fullscreen').isChecked(),false);
   const original=await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));const download=page.waitForEvent('download');await page.locator('#save-export').click();const exported=await download;assert.match(exported.suggestedFilename(),/dumpling-legends-sauvegarde.*\.json$/);
   await page.locator('#save-file').setInputFiles({name:'invalide.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#save-preview').getByText(/invalides/).waitFor();assert.equal(await page.locator('#save-import').isDisabled(),true);
@@ -134,7 +150,7 @@ try {
   await page.locator('#settings-close').click();
   await page.locator('#play').click();
   const village=page.locator('#village-screen');await village.waitFor({state:'visible'});
-  const controls=await village.evaluate(el=>{const frame=el.getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.nav .nav-btn,.shortcuts button')].map(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;});});
+  const controls=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;});});
   assert.equal(controls.length,12);assert.ok(controls.every(Boolean),'Village visible : '+JSON.stringify(viewport));
   for(const [entry,view,back,action] of [
    ['summon','#summon-view','#gacha-back','#open-collection'],
@@ -145,8 +161,10 @@ try {
    ['dungeons','#dungeon-screen','#dungeon-back','#dungeon-enter'],
    ['raid','#raid-screen','#raid-back','#raid-enter']
   ]){
-   await village.locator('[data-dialog="'+entry+'"]').click();
+   await page.locator('[data-dialog="'+entry+'"]').click();
    const screen=page.locator(view);await screen.waitFor({state:'visible'});
+   assert.ok(await page.locator('#global-nav').isVisible(),'Menu permanent : '+entry);
+   assert.ok(await page.locator('#global-nav').evaluate(el=>{const s=[...document.querySelectorAll('#game > .screen')].find(s=>!s.hidden);return s.getBoundingClientRect().bottom<=el.getBoundingClientRect().top+1;}),'Menu sans superposition');
    const panel=screen.locator('.campaign-content');const target=(await panel.count())?panel:screen;
    assert.ok(await target.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Débordement : '+entry+' '+JSON.stringify(viewport));
    await page.locator(action).scrollIntoViewIfNeeded();

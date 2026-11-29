@@ -12,6 +12,7 @@ Première passe de l’interface terminée sur dev. Cette charte décrit le socl
 - Images de décor en cover, illustrations de personnages sans déformation ; les SVG intermédiaires conservent leur rôle de secours.
 - Animations courtes et désactivables ; aucun changement de cadence de combat.
 - Pas de changement du titre déjà validé, ni du format de sauvegarde.
+- Navigation principale unique et permanente sur tous les écrans de jeu ; masquée sur le titre. Zone dédiée sans superposition au contenu. Quitter un combat actif ou un résultat non enregistré exige une confirmation.
 
 ## Dispositions
 
