@@ -8,7 +8,7 @@ Qui travaille sur quoi en ce moment. Consulter cette liste **avant de modifier u
 
 | Depuis | Qui | Travail | Fichiers concernés |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 29 nov. 2026 | ChatGPT | DEV 17 (réglages de session), 18 (audit/optimisation), 19 (tests) ; création prévue du workflow de contrôle, sans déploiement | index.html, app, moteur de combat/campagne, CSS, tests, .github/workflows | 
 
 ## Erreurs remontées
 
