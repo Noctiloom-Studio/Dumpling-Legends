@@ -1,0 +1,64 @@
+/* Charte commune : écrans du jeu, hors titre déjà validé. */
+:root{
+ --ui-ink:#160f25;--ui-panel:#21162e;--ui-gold:#d7ad70;
+ --ui-border:#a5815b;--ui-muted:#e0cce9;--ui-heading:#ffe1a0;
+ --ui-radius:5px;--ui-max-width:1080px;--ui-touch:44px;
+ --ui-panel-bg:linear-gradient(#342342,#21162e);
+ --ui-button-bg:linear-gradient(#49345f,#281b39);
+}
+#game .screen:not(.title-screen){min-width:0}
+#game .gacha-header{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+ background:linear-gradient(#302040,#1b142c);border-bottom-color:var(--ui-gold);
+}
+#game .gacha-header h2{min-width:0;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(1.05rem,4.5vw,1.55rem)}
+#game .gacha-header .gacha-back{min-width:44px;min-height:44px;border-radius:4px;background:var(--ui-button-bg);border-color:var(--ui-border)}
+#game .gacha-header>span{min-width:0;max-width:100%;font-size:.75rem}
+#game .gacha-view,#game .campaign-content,#game .battle-content{min-width:0;overscroll-behavior:contain}
+#game .gacha-view button,#game .campaign-content button,#game .battle-content button{min-width:0;overflow-wrap:anywhere}
+#game .gacha-view :is(select,input),#game dialog :is(select,input){max-width:100%;min-width:0}
+#game .gacha-view button:focus-visible,#game .campaign-content button:focus-visible,#game .battle-content button:focus-visible,#game dialog :is(button,input,select):focus-visible{
+ outline:2px solid #fff0c7;outline-offset:1px
+}
+#game .gacha-view>.secondary,#game .battle-content .summon-actions>.secondary,#game .campaign-detail>.primary{border-radius:4px}
+#game .gacha-view .gacha-status:not(:empty),#game .battle-content [role=status]:not(:empty){overflow-wrap:anywhere}
+#game #result-view,#game #missions-view{width:min(100%,var(--ui-max-width));padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+#game #missions-view .mission-card,#game #missions-view .mission-gift,#game #missions-view .progression-filter{
+ background:var(--ui-panel-bg);border:1px solid var(--ui-border);border-radius:var(--ui-radius);padding:10px;
+ box-shadow:inset 0 0 0 2px #1a1127;min-width:0
+}
+#game #missions-view button,#game #missions-view select{border-radius:4px;min-height:var(--ui-touch)}
+#game #missions-view .mission-list>p{grid-column:1/-1}
+#game .mission-card progress{accent-color:var(--ui-gold)}
+#game dialog{border-color:var(--ui-gold);border-radius:8px;background:var(--ui-panel-bg);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:16px;box-shadow:0 12px 48px #10091bcc}
+#game dialog h2{font-size:1.25rem;line-height:1.25;color:var(--ui-heading)}
+#game dialog button{min-height:var(--ui-touch);border-radius:4px}
+#game dialog .settings-grid{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+#game .settings-grid input[type=checkbox]{justify-self:end}
+#game .settings-grid select{max-width:150px}
+#game .save-actions{min-width:0}
+#game .save-actions input[type=file]{width:100%;min-width:0}
+#game dialog::backdrop{background:#10091cba}
+@media(min-width:700px){
+ #game .village-screen .village-content{max-width:1080px}
+ #game .village-v7 .activities{padding-inline:12px}
+ #game .village-v7 .tile>span{overflow-wrap:anywhere}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game #summon-view{align-content:start}
+ #game .village-v7 .activities{padding-inline:6px}
+}
+@media(max-width:350px){
+ #game .gacha-header{gap:4px;padding-inline:5px}
+ #game .gacha-header h2{font-size:1rem}
+ #game .gacha-header .gacha-wallet{padding-inline:4px}
+ #game .gacha-header .gacha-wallet svg{width:16px;height:16px}
+ #game .gacha-header>span{font-size:.68rem}
+ #game dialog{padding:10px}
+ #game .settings-grid{gap:8px}
+ #game .settings-grid select{max-width:114px}
+}
+@media(hover:hover){
+ #game .gacha-view button:not(:disabled):hover,#game .campaign-content button:not(:disabled):hover,#game .battle-content button:not(:disabled):hover,#game dialog button:not(:disabled):hover{filter:brightness(1.1)}
+}

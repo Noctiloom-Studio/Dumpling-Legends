@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
- for(const viewport of [{width:390,height:844},{width:1366,height:768}]){
+ for(const viewport of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
   const context=await browser.newContext({viewport});
   await context.addInitScript(()=>{if(!localStorage.getItem('dumpling-legends.profile.v1'))localStorage.setItem('dumpling-legends.profile.v1',JSON.stringify({name:'Test',coins:10000,gems:300,owned:{bao:1,miso:1,nori:1,suki:1,yuzu:1},team:['bao','miso','nori','suki','yuzu']}));});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8000/');
@@ -121,5 +121,40 @@ try {
   await page.locator('#save-file').setInputFiles({name:'progression.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...original,name:'Import test'}))});await page.locator('#save-preview').getByText(/Sauvegarde valide/).waitFor();page.once('dialog',d=>d.dismiss());await page.locator('#save-import').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),original.name);
   page.once('dialog',d=>d.accept());await page.locator('#save-import').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),'Import test');page.once('dialog',d=>d.accept());await page.locator('#save-restore').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),original.name);
   assert.deepEqual(errors,[],'Exceptions JavaScript');await context.close();console.log('Parcours Chromium',viewport,'OK');
+ }
+ // Contrôles de navigation aux formats extrêmes, sans simuler de progression.
+ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1920,height:1080}]){
+  const context=await browser.newContext({viewport});
+  const page=await context.newPage();const errors=[];const failed=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith('http://127.0.0.1:8000/'))failed.push(r.url());});
+  await page.goto('http://127.0.0.1:8000/');
+  await page.locator('#title-screen [data-dialog="settings"]').click();
+  await page.locator('#setting-fullscreen').uncheck();
+  await page.locator('#settings-close').click();
+  await page.locator('#play').click();
+  const village=page.locator('#village-screen');await village.waitFor({state:'visible'});
+  const controls=await village.evaluate(el=>{const frame=el.getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.nav .nav-btn,.shortcuts button')].map(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;});});
+  assert.equal(controls.length,12);assert.ok(controls.every(Boolean),'Village visible : '+JSON.stringify(viewport));
+  for(const [entry,view,back,action] of [
+   ['summon','#summon-view','#gacha-back','#open-collection'],
+   ['heroes','#collection-view','#gacha-back','#open-team'],
+   ['inventory','#inventory-view','#gacha-back','#inventory-forge'],
+   ['quests','#missions-view','#gacha-back','#missions-daily'],
+   ['campaign','#campaign-screen','#campaign-back','#campaign-enter'],
+   ['dungeons','#dungeon-screen','#dungeon-back','#dungeon-enter'],
+   ['raid','#raid-screen','#raid-back','#raid-enter']
+  ]){
+   await village.locator('[data-dialog="'+entry+'"]').click();
+   const screen=page.locator(view);await screen.waitFor({state:'visible'});
+   const panel=screen.locator('.campaign-content');const target=(await panel.count())?panel:screen;
+   assert.ok(await target.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Débordement : '+entry+' '+JSON.stringify(viewport));
+   await page.locator(action).scrollIntoViewIfNeeded();
+   assert.ok(await page.locator(action).isVisible(),'Commande accessible : '+entry);
+   await page.locator(back).click();await village.waitFor({state:'visible'});
+  }
+  assert.deepEqual(errors,[],'Exceptions JavaScript aux formats extrêmes');
+  assert.deepEqual(failed,[],'Ressources HTTP manquantes');
+  await context.close();console.log('Navigation responsive',viewport,'OK');
  }
 } finally {await browser.close();}

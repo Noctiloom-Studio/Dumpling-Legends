@@ -1,0 +1,36 @@
+# Charte graphique — Dumpling Legends
+
+Première passe de l’interface terminée sur dev. Cette charte décrit le socle technique ; elle ne constitue pas une validation des illustrations finales.
+
+## Références communes
+
+- Fond violet nuit : `#160f25` ; panneau : `#21162e` ; or : `#d7ad70` ; titres : `#ffe1a0`.
+- Titres Georgia, texte courant système ; cadres sobres de 4 à 5 px de rayon, séparations dorées.
+- Actions principales : hauteur minimale de 44 px (exceptions historiques pour certains contrôles compacts en largeur). Indicateur de focus visible.
+- Raretés : bleu R, violet SR, or SSR. Le nom de la rareté reste écrit, même lorsque la couleur suffit visuellement.
+- Conteneurs de jeu plafonnés à 1080 px sur grand écran ; chemins de fichiers relatifs.
+- Images de décor en cover, illustrations de personnages sans déformation ; les SVG intermédiaires conservent leur rôle de secours.
+- Animations courtes et désactivables ; aucun changement de cadence de combat.
+- Pas de changement du titre déjà validé, ni du format de sauvegarde.
+
+## Dispositions
+
+| Écran | Mobile | Tablette | PC |
+| --- | --- | --- | --- |
+| Collection | 3 colonnes | 4 à partir de 700 px | 6 à partir de 1050 px |
+| Équipements et forge | 2 | 3 | 4 |
+| Équipe | Formation et réserve empilées | 2 panneaux | 2 panneaux |
+| Invocations | Verticale | Selon orientation | Illustration et commandes côte à côte en paysage |
+| Aventures | Verticale | 2 panneaux | 2 panneaux |
+| Combat | Unités centrées | Unités centrées | Arène plafonnée |
+
+Le défilement vertical reste autorisé pour les listes et les commandes qui ne tiennent pas dans une petite fenêtre. Pas de défilement horizontal prévu.
+
+## Phase artistique restante
+
+1. Village dédié, illustrations HD des tuiles et sanctuaire d’invocation.
+2. Douze portraits et sprites HD cohérents, douze équipements, adversaires et colosses.
+3. Sept paysages et variantes d’arènes, effets et emblèmes.
+4. Captures comparatives sur appareils réels, validation propriétaire et contrôle de poids des fichiers.
+
+Les nouveaux assets doivent conserver les identifiants, les proportions et les emplacements des visuels existants. Leur intégration ne doit modifier ni les statistiques ni les sauvegardes. Aucun envoi sur main sans ordre du propriétaire.
