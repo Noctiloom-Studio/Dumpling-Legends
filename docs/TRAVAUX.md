@@ -24,9 +24,9 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Priorité | Sujet | Détail | Qui |
 | --- | --- | --- | --- |
-| 1 | DEV 17 : sauvegardes | Export/import et préférences persistantes : accord spécifique attendu ; aucune modification du stockage | Propriétaire |
+| 1 | DEV 17 : sauvegardes | Plan approuvé ; export/import, secours et préférences intégrés ; test sur appareil à confirmer | Propriétaire |
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
-| 3 | Tests et contrôles automatiques | Suite moteur et workflow de contrôle ajoutés ; résultat GitHub et navigateur à vérifier | ChatGPT |
+| 3 | Tests et contrôles automatiques | Contrôles du commit d169764 réussis ; nouveaux contrôles sauvegarde à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
 
 ## Tests
@@ -43,5 +43,6 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
-| 29 nov. 2026 | ChatGPT | DEV 17 réglages de session, DEV 18 équilibrage et optimisation, DEV 19 contrôles | 248 assertions ; 118 combats ; syntaxe ; identifiants ; sauvegarde inchangée | Import/export en attente d’accord ; navigateur et CI à confirmer |
+| 29 nov. 2026 | ChatGPT | Plan de sauvegarde validé par le propriétaire ; export JSON, import vérifié, secours local et préférences persistantes | 18 assertions supplémentaires ; clé principale inchangée | Nouveaux contrôles Chromium et test appareil à confirmer |
+| 29 nov. 2026 | ChatGPT | DEV 17 réglages de session, DEV 18 équilibrage et optimisation, DEV 19 contrôles | 248 assertions ; 118 combats ; syntaxe ; identifiants ; sauvegarde inchangée | CI et Chromium du commit d169764 réussis ; import/export traité dans l’envoi suivant |
 | 29 nov. 2026 | Claude | Création de ce journal et des règles de travail du propriétaire | Fichier créé | |
