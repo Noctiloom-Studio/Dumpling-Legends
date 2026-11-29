@@ -1,0 +1,2 @@
+# DEV 14 — Raids solo PvE
+3 boss × 3 difficultés. Phase 2 à 50 % des PV (+25 % attaque, +30 énergie, une fois). Oni : attaque de zone ; tortue : bouclier personnel ; dragon : vol de vie. Récompenses répétables en or, cristaux à la première victoire, équipement exclusif garanti en Mythique. Pas d'endurance. Arène retirée du village. Sauvegarde additive raids.clears. Moteur existant préservé pour les unités sans mechanic. Les valeurs sont provisoires. Test navigateur requis.
