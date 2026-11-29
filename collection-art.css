@@ -1,0 +1,97 @@
+/* Collection et formation : habillage isolé, sans changement des règles. */
+#collection-view,#hero-view,#team-view{width:min(100%,1080px);gap:10px;padding:12px max(12px,env(safe-area-inset-left),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom))}
+#collection-view .collection-heading,#collection-view .hero-toolbar,.team-heading,.team-formation,.team-reserve{
+  background:linear-gradient(180deg,#342342,#20162e);
+  border:1px solid #a5815b;border-radius:5px;padding:10px;
+  box-shadow:inset 0 0 0 2px #1a1128;
+}
+.collection-progress{flex:1;min-width:0;display:grid;gap:6px}
+#collection-count{font-size:.84rem;font-weight:700;color:#ffe1a0}
+#collection-progress{width:100%;height:7px;appearance:none;border:0;border-radius:2px;overflow:hidden;background:#160e24;accent-color:#d6ad70}
+#collection-progress::-webkit-progress-bar{background:#160e24}
+#collection-progress::-webkit-progress-value{background:linear-gradient(90deg,#a47758,#f2cd84)}
+#collection-progress::-moz-progress-bar{background:#d6ad70}
+#collection-view .collection-heading button,#collection-view .hero-toolbar select,#collection-view .hero-toolbar button{border-radius:4px;min-height:44px}
+#collection-view .hero-toolbar{gap:7px;padding:7px 10px}
+#collection-view .hero-toolbar label{font-size:.78rem}
+#collection-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+#collection-grid .hero-card,#team-pool .hero-card{
+  min-width:0;position:relative;justify-content:flex-start;padding:7px 4px;gap:4px;border-radius:4px;
+  background:radial-gradient(ellipse at 50% 35%,#3e2d51,#21162f 75%);
+  box-shadow:inset 0 0 0 2px #1b1229,0 2px 0 #120a1e;
+}
+#collection-grid .rarity-r,#team-pool .rarity-r{background:radial-gradient(ellipse at 50% 35%,#344957,#20182c 75%)}
+#collection-grid .rarity-sr,#team-pool .rarity-sr{background:radial-gradient(ellipse at 50% 35%,#58416e,#261a36 75%)}
+#collection-grid .rarity-ssr,#team-pool .rarity-ssr{background:radial-gradient(ellipse at 50% 35%,#745344,#342238 75%)}
+#collection-grid .hero-rarity,#team-pool .hero-rarity{letter-spacing:.08em;border:1px solid var(--rarity);background:#20152c;padding:2px 8px;border-radius:2px;line-height:1}
+#collection-grid .hero-card svg{width:100%;height:clamp(54px,9dvh,86px);max-width:102px}
+#collection-grid .hero-card strong,#team-pool .hero-card strong{font-size:clamp(.74rem,2.8vw,.94rem);overflow-wrap:anywhere;line-height:1.15}
+#collection-grid .hero-card small,#team-pool .hero-card small{font-size:.65rem;overflow-wrap:anywhere;line-height:1.2}
+#collection-grid .hero-card-action,#team-pool .hero-card-action{margin-top:auto;min-height:44px;background:linear-gradient(#49345c,#2c1e3d);border-color:#b08b61;border-radius:3px}
+#collection-grid .team-tag{border:1px solid #ad8c59;background:#2e2634;padding:2px 4px;border-radius:2px;color:#ffe2a2!important}
+#collection-grid .locked-hero{opacity:1;background:#1c1529;border-color:#63546d}
+#collection-grid .locked-hero .hero-rarity{opacity:.7}
+#collection-grid .locked-hero strong,#collection-grid .locked-hero small{color:#c1b2ce}
+#collection-grid .locked-hero svg{filter:brightness(.18) saturate(0)}
+#collection-grid .locked-label{margin-top:auto;color:#c1b2ce;padding:5px 0}
+#collection-grid>p,#team-pool>p{grid-column:1/-1;color:#d8c6df;font-size:.85rem;text-align:center;padding:12px;margin:0}
+#hero-detail{display:grid;gap:10px}
+#hero-detail .hero-detail-card{
+  padding:15px 10px;border-radius:5px;min-height:0;
+  background:radial-gradient(ellipse at 50% 40%,#5b426b,#291b3b 65%,#21162e);
+}
+#hero-detail .hero-detail-card.rarity-r{background:radial-gradient(ellipse at 50% 40%,#43596a,#251a34 70%)}
+#hero-detail .hero-detail-card.rarity-ssr{background:radial-gradient(ellipse at 50% 40%,#815b48,#2e1f36 70%)}
+#hero-detail .hero-detail-card svg[data-hero-art]{height:clamp(130px,23dvh,210px);max-width:210px}
+#hero-detail .hero-detail-card strong{font-size:clamp(1.3rem,5vw,1.8rem)}
+#hero-detail .hero-detail-card .hero-rarity{padding:3px 14px;border:1px solid var(--rarity);border-radius:2px;background:#25182f}
+#hero-detail .hero-detail-card small{font-size:.78rem}
+#hero-detail .hero-detail-card p{color:#ffe1a0}
+#hero-detail .hero-stats{margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#hero-detail .hero-stats>div{border-radius:4px;background:linear-gradient(#382746,#251830);padding:10px 4px}
+#hero-detail .hero-stats>div:last-child{grid-column:span 2;background:linear-gradient(#55403f,#302237);border-color:#c49c64}
+#hero-detail .hero-stats strong{font-size:1.05rem}
+#hero-detail .hero-equipment,#hero-detail .hero-skills,#hero-detail .hero-actions{margin:0;border:1px solid #a5815b;border-radius:5px;padding:12px;background:linear-gradient(#31213f,#21162e)}
+#hero-detail .hero-skills h4{margin-top:5px}
+#hero-detail .hero-actions button,#hero-detail .equipment-slot button,#hero-return{border-radius:4px}
+#hero-detail .hero-actions small{line-height:1.5;text-align:center}
+.team-heading{padding:12px}
+.team-heading h3{font-size:1.3rem}
+.team-heading p{color:#ffe1a0}
+.team-formation,.team-reserve{display:flex;flex-direction:column;gap:9px;min-width:0}
+#team-view .team-slot{min-height:65px;padding:5px;gap:6px;background:linear-gradient(#3c2b50,#261a36);border-radius:4px}
+#team-view .slot-number{flex:0 0 17px;border-right:1px solid #ad895b66;font-size:.85rem}
+#team-view .team-slot svg{width:clamp(36px,11vw,50px);height:clamp(36px,11vw,50px)}
+#team-view .team-slot strong{font-size:.8rem;overflow-wrap:anywhere}
+#team-view .team-slot small{font-size:.65rem;line-height:1.2;overflow-wrap:anywhere}
+#team-view .slot-actions{gap:3px;flex-shrink:0}
+#team-view .slot-actions button{min-width:28px;border-radius:3px;font-size:.66rem}
+#team-view .summon-actions button{font-size:.8rem;border-radius:4px}
+#team-view .hero-label{padding:0 0 6px;border-bottom:1px solid #a5815b88;font-size:1rem}
+#team-pool{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){
+  #collection-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  #collection-grid .hero-card svg{height:92px}
+  #hero-detail{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+  #hero-detail .hero-detail-card{grid-column:1;grid-row:1/3;align-self:stretch}
+  #hero-detail .hero-stats{grid-column:2;grid-row:1}
+  #hero-detail .hero-equipment{grid-column:2;grid-row:2}
+  #hero-detail .hero-skills{grid-column:1;grid-row:3}
+  #hero-detail .hero-actions{grid-column:2;grid-row:3}
+  #team-view{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-content:start;align-items:start}
+  #team-view .team-heading,#team-view #team-status{grid-column:1/-1}
+}
+@media(min-width:1050px){
+  #collection-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #team-pool{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:350px){
+  #collection-view,#hero-view,#team-view{padding-inline:6px}
+  #collection-grid{gap:4px}
+  .team-formation,.team-reserve{padding:6px}
+  #team-view .team-slot{gap:3px;padding:3px}
+  #team-view .slot-actions button{min-width:25px;padding-inline:3px}
+}
+@media(hover:hover){
+  #collection-grid .hero-card-action:hover,#team-view button:not(:disabled):hover,#hero-detail button:not(:disabled):hover{border-color:#ffe0a2;filter:brightness(1.1)}
+}
