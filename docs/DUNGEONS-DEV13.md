@@ -1,0 +1,2 @@
+# DEV 13 — Donjons
+4 donjons × 5 difficultés, accès libre. Niveau 1 ouvert, victoire débloque le suivant indépendamment par donjon. Récompense garantie spécialisée : arme, armure, accessoire ou pièces. R/R/SR/SR/SSR selon difficulté ; cristaux première victoire seulement (20, 60 au boss). Étoiles et meilleur classement sauvegardés. Les deux modes utilisent le même moteur de combat inchangé. Migration additive dungeons.clears ; inventaire, campagne et héros préservés. Graphismes et équilibrage provisoires. Test navigateur requis.
