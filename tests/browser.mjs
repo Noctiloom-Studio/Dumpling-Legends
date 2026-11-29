@@ -8,6 +8,12 @@ try {
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8000/');
   await page.locator('#title-screen [data-dialog="settings"]').click();await page.locator('#setting-mode').selectOption('manual');await page.locator('#setting-speed').selectOption('4');await page.locator('#setting-fullscreen').uncheck();await page.locator('#setting-motion').check();await page.locator('#settings-close').click();
   await page.locator('#play').click();await page.locator('#village-screen').waitFor({state:'visible'});
+  const village=page.locator('#village-screen');
+  const layout=await village.evaluate(el=>{const frame=el.getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.nav .nav-btn,.shortcuts button')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
+  assert.equal(layout.length,12,'Toutes les commandes du village');
+  for(const item of layout)assert.ok(item.visible,'Commande visible : '+item.label);
+  for(const name of ['campaign','dungeons','raid'])assert.match(await village.locator('.tile[data-dialog="'+name+'"]').evaluate(el=>getComputedStyle(el).backgroundImage),/village-.*\.svg/,'Illustration de '+name);
+
   await page.locator('[data-dialog="campaign"]').click();await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');await page.locator('#battle-start').click();
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');

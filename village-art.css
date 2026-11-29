@@ -1,0 +1,113 @@
+/* Refonte graphique : village uniquement. Aucun changement de logique. */
+.village-v7{
+  --village-ink:#160f25;
+  --village-gold:#d7ad70;
+  --village-line:#8d674d;
+  background:#160f25;
+}
+.village-v7 .hud{
+  background:linear-gradient(180deg,#302040,#1b142c 85%);
+  border-bottom:1px solid var(--village-gold);
+  box-shadow:0 3px 0 #120b20,0 6px 16px #100a1a77;
+}
+.village-v7 .profile-button .v-icon{
+  border-radius:4px;
+  background:linear-gradient(#62466d,#35203e);
+  box-shadow:inset 0 0 0 2px #231831;
+}
+.village-v7 .wallet>span{border-color:#876748;background:#120d20;border-radius:4px}
+.village-v7 .hud .icon-btn{border-color:#8f6c55;background:linear-gradient(#3c284b,#24182f);border-radius:4px}
+.village-v7 .village-world{
+  background-image:linear-gradient(180deg,#170e29ad 0%,#170e2922 29%,transparent 55%,#170e2955 78%,#170e29bd 100%),url("assets/ui/title-background.webp");
+  background-position:center,center 55%;
+  background-size:cover;
+  padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+}
+.village-v7 .village-heading{
+  width:min(100%,380px);
+  padding:7px 12px 9px;
+  background:linear-gradient(90deg,transparent,#21132fc9 20% 80%,transparent);
+  border-bottom:1px solid #d7ad7090;
+}
+.village-v7 .village-heading h2{letter-spacing:.025em;text-shadow:0 2px 0 #1a102a}
+.village-v7 .village-heading>span{color:#f3dcc0}
+.village-v7 .shortcuts{margin-top:9px;gap:6px;max-width:380px}
+.village-v7 .shortcuts button{
+  background:linear-gradient(180deg,#382440ed,#1d142be8);
+  border:1px solid #b68b62;
+  border-radius:5px;
+  box-shadow:inset 0 0 0 2px #1a112b,0 3px 4px #160e2377;
+}
+.village-v7 .shortcuts button span{font-size:inherit;line-height:1.15}
+.village-v7 .world-caption{
+  background:#21162dd9;
+  border-radius:2px;
+  border-color:#c29862;
+  letter-spacing:.04em;
+  padding:6px 18px;
+}
+.village-v7 .activities{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:10px max(10px,env(safe-area-inset-left),env(safe-area-inset-right));
+  gap:7px;
+  background:linear-gradient(180deg,#2c1b3c,#181123);
+  border-top:1px solid #d4ae75;
+}
+.village-v7 .tile{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:70px;
+  padding:8px;
+  gap:6px;
+  border-color:#bc935f;border-radius:5px;
+  background-image:linear-gradient(90deg,#20152be8 0%,#20152bca 42%,#20152b22 85%),var(--tile-art);
+  background-size:cover;
+  background-position:center,right center;
+  box-shadow:inset 0 0 0 2px #24172f,0 2px 0 #100919;
+}
+.village-v7 .tile::after{
+  content:"";position:absolute;inset:3px;pointer-events:none;border:1px solid #f7d8a22b;border-radius:2px;z-index:-1;
+}
+.village-v7 .tile[data-dialog="campaign"]{--tile-art:url("assets/ui/village-campaign.svg");grid-column:1/-1;min-height:80px;background-position:center,center 57%}
+.village-v7 .tile[data-dialog="dungeons"]{--tile-art:url("assets/ui/village-dungeons.svg")}
+.village-v7 .tile[data-dialog="raid"]{--tile-art:url("assets/ui/village-raids.svg")}
+.village-v7 .tile>span{font-size:clamp(.95rem,3.8vw,1.15rem);text-shadow:0 1px 3px #10091b,0 2px 0 #10091b}
+.village-v7 .tile small{color:#f2dfd5;font-size:.66rem;line-height:1.25}
+.village-v7 .tile .v-icon{width:26px;height:26px}
+.village-v7 .nav{
+  border-top:1px solid #c59b67;
+  background:linear-gradient(#291b37,#160e23);
+  box-shadow:0 -4px 12px #100a1966;
+}
+.village-v7 .nav-btn{border-radius:4px;box-shadow:none;color:#d9c9dd}
+.village-v7 .nav-btn[aria-current="page"]{
+  color:#ffe4ad;border-color:#d6aa6a;
+  background:linear-gradient(180deg,#543765,#30203f);
+  box-shadow:inset 0 0 0 2px #21142c;
+}
+@media(hover:hover){
+  .village-v7 .tile:hover,.village-v7 .shortcuts button:hover,.village-v7 .nav-btn:hover{border-color:#ffe0a2;filter:brightness(1.13)}
+}
+@media(min-width:700px){
+  .village-v7 .activities{grid-template-columns:repeat(3,minmax(0,1fr));padding-inline:max(12px,calc((100vw - 1060px)/2))}
+  .village-v7 .tile[data-dialog="campaign"]{grid-column:auto}
+  .village-v7 .tile,.village-v7 .tile[data-dialog="campaign"]{min-height:92px}
+  .village-v7 .village-world{background-position:center,center 56%}
+}
+@media(max-height:650px){
+  .village-v7 .tile,.village-v7 .tile[data-dialog="campaign"]{min-height:48px}
+  .village-v7 .activities{padding-block:6px;gap:5px}
+  .village-v7 .shortcuts{margin-top:5px}
+  .village-v7 .village-heading{padding-block:2px 4px}
+  .village-v7 .world-caption{padding-block:3px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .village-v7 .activities{grid-template-columns:1fr;padding-inline:6px;align-content:center}
+  .village-v7 .tile[data-dialog="campaign"]{grid-column:auto}
+  .village-v7 .tile,.village-v7 .tile[data-dialog="campaign"]{min-height:44px}
+}
+@media(max-width:350px){
+  .village-v7 .tile{padding-inline:5px;gap:4px}
+  .village-v7 .tile .v-icon{width:22px;height:22px}
+  .village-v7 .shortcuts{gap:3px}
+}
