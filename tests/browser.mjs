@@ -60,7 +60,35 @@ try {
   await page.locator('#team-return').click();await collection.waitFor({state:'visible'});
   await page.locator('#collection-summon').click();await summon.waitFor({state:'visible'});
   await page.locator('#gacha-back').click();await village.waitFor({state:'visible'});
-  await page.locator('[data-dialog="campaign"]').click();await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');await page.locator('#battle-start').click();
+  await page.locator('[data-dialog="dungeons"]').click();
+  const dungeon=page.locator('#dungeon-screen');await dungeon.waitFor({state:'visible'});
+  assert.equal(await dungeon.locator('.dungeon-card').count(),4,'Quatre donjons');
+  for(const area of ['forge','jade','moon','treasure']){
+    await dungeon.locator('.dungeon-card[data-area="'+area+'"]').click();
+    assert.equal(await dungeon.getAttribute('data-area'),area);
+    assert.match(await dungeon.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp('adventure-'+area+'\\.svg'));
+    assert.equal(await dungeon.locator('.campaign-stage').count(),5);
+  }
+  assert.ok(await dungeon.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.locator('#dungeon-back').click();await village.waitFor({state:'visible'});
+  await page.locator('[data-dialog="raid"]').click();
+  const raid=page.locator('#raid-screen');await raid.waitFor({state:'visible'});
+  assert.equal(await raid.locator('svg[data-raid-art]').count(),3,'Trois boss illustrés');
+  for(const id of ['oni','turtle','moon-dragon']){
+    await raid.locator('.raid-card[data-area="'+id+'"]').click();
+    assert.equal(await raid.locator('.raid-card[aria-pressed="true"]').getAttribute('data-area'),id);
+    assert.equal(await raid.locator('.campaign-stage').count(),3);
+  }
+  await page.locator('#raid-back').click();await village.waitFor({state:'visible'});
+  await page.locator('[data-dialog="campaign"]').click();
+  const campaignView=page.locator('#campaign-screen');await campaignView.waitFor({state:'visible'});
+  assert.equal(await campaignView.getAttribute('data-area'),'lanterns');
+  assert.match(await campaignView.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
+  assert.equal(await campaignView.locator('#campaign-levels .campaign-stage').count(),10);
+  assert.ok(await campaignView.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  const decoded=await page.evaluate(async()=>{for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){const img=new Image();img.src='assets/ui/adventure-'+area+'.svg';await img.decode();if(!img.naturalWidth)return false;}return true;});
+  assert.ok(decoded,'Sept décors chargés');
+  await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');await page.locator('#battle-start').click();
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');
   await page.locator('#battle-village').click();await page.locator('#campaign-back').click();await page.locator('[data-dialog="inventory"]').click();const inventory=page.locator('#inventory-view');
