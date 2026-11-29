@@ -27,6 +27,14 @@ try {
   await page.locator('#rates-button').click();await page.locator('#gacha-rates').waitFor({state:'visible'});
   await page.locator('#gacha-rates button').click();
   await page.locator('#open-collection').click();await page.locator('#collection-view').waitFor({state:'visible'});
+  const portraits=await page.locator('#collection-grid svg[data-hero-art]').evaluateAll(nodes=>nodes.map(el=>({id:el.dataset.heroArt,shape:el.querySelector('path').getAttribute('d'),locked:el.closest('.hero-card').classList.contains('locked-hero')})));
+  assert.equal(portraits.length,12,'Douze portraits');
+  assert.equal(new Set(portraits.map(p=>p.id)).size,12,'Identifiants uniques');
+  assert.equal(new Set(portraits.map(p=>p.shape)).size,12,'Silhouettes individuelles');
+  assert.equal(portraits.filter(p=>p.locked).length,7,'Héros non découverts masqués');
+  await page.locator('#collection-grid .hero-card-action').first().click();await page.locator('#hero-view').waitFor({state:'visible'});
+  assert.equal(await page.locator('#hero-detail svg[data-hero-art]').count(),1,'Portrait dans la fiche');
+  await page.locator('#hero-return').click();await page.locator('#collection-view').waitFor({state:'visible'});
   await page.locator('#collection-summon').click();await summon.waitFor({state:'visible'});
   await page.locator('#gacha-back').click();await village.waitFor({state:'visible'});
   await page.locator('[data-dialog="campaign"]').click();await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');await page.locator('#battle-start').click();

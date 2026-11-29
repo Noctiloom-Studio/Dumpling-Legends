@@ -1,0 +1,7 @@
+/* Portraits : rendu partagé par invocation, collection, équipe et combat. */
+.hero-card svg[data-hero-art]{max-width:112px;height:clamp(54px,10dvh,92px);filter:drop-shadow(0 3px 1px #140b20)}
+#summon-view .banner-heroes svg[data-hero-art]{max-width:156px;height:clamp(78px,17dvh,145px)}
+.hero-detail-card svg[data-hero-art]{max-width:160px;height:clamp(105px,19dvh,166px)}
+.locked-hero svg[data-hero-art]{filter:brightness(.18) saturate(0)}
+.team-slot svg[data-hero-art],.battle-unit svg[data-hero-art]{flex-shrink:0}
+@media(max-height:650px){#summon-view .banner-heroes svg[data-hero-art]{height:58px}}
