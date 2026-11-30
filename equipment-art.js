@@ -98,6 +98,40 @@ const EQUIPMENT_ART=Object.freeze({
     "M25 14H30L24 20V29L30 35H25L18 30V20ZM39 8H42V11H45V14H42V17H39V14H36V11H39Z"
   ]
 });
+// Ressources HD : même identifiant et même cadre SVG que les icônes de secours.
+const EQUIPMENT_HD=Object.freeze({
+  "bamboo-blade": "assets/equipment/bamboo-blade.webp",
+  "iron-blade": "assets/equipment/iron-blade.webp",
+  "celestial-sword": "assets/equipment/celestial-sword.webp",
+  "oni-blade": "assets/equipment/oni-blade.webp",
+  "linen-robe": "assets/equipment/linen-robe.webp",
+  "mist-armor": "assets/equipment/mist-armor.webp",
+  "dragon-armor": "assets/equipment/dragon-armor.webp",
+  "jade-shell": "assets/equipment/jade-shell.webp",
+  "jade-charm": "assets/equipment/jade-charm.webp",
+  "moon-pendant": "assets/equipment/moon-pendant.webp",
+  "star-talisman": "assets/equipment/star-talisman.webp",
+  "eclipse-seal": "assets/equipment/eclipse-seal.webp"
+});
+function attachEquipmentHD(svg,id){
+ const src=Object.prototype.hasOwnProperty.call(EQUIPMENT_HD,id)?EQUIPMENT_HD[id]:null;
+ if(!src)return;
+ const ns=svg.namespaceURI,fallback=document.createElementNS(ns,'g');
+ fallback.setAttribute('data-art-fallback','');
+ while(svg.firstChild)fallback.append(svg.firstChild);
+ svg.append(fallback);
+ const image=document.createElementNS(ns,'image');
+ image.setAttribute('width','56');image.setAttribute('height','56');
+ image.setAttribute('preserveAspectRatio','xMidYMid meet');
+ image.setAttribute('visibility','hidden');
+ image.addEventListener('load',()=>{
+  fallback.setAttribute('visibility','hidden');
+  image.removeAttribute('visibility');
+  svg.setAttribute('data-equipment-hd-ready','true');
+ },{once:true});
+ image.addEventListener('error',()=>{image.remove();svg.setAttribute('data-equipment-hd-ready','false');},{once:true});
+ svg.append(image);image.setAttribute('href',src);
+}
 function createEquipmentIcon(item){
  const d=item&&Object.prototype.hasOwnProperty.call(EQUIPMENT_ART,item.id)?EQUIPMENT_ART[item.id]:null;
  if(!d)return null;
@@ -107,5 +141,6 @@ function createEquipmentIcon(item){
  svg.setAttribute('shape-rendering','crispEdges');svg.setAttribute('data-equipment-art',item.id);
  const add=(path,fill,outline=false)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);p.setAttribute('fill',fill);if(outline){p.setAttribute('stroke','#24182f');p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-linejoin','miter');}svg.append(p);};
  add(shape,base,true);add(detail,light);add(ornament,trim);
+ attachEquipmentHD(svg,item.id);
  return svg;
 }

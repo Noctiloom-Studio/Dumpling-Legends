@@ -28,7 +28,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
 | 3 | Tests et contrôles automatiques | Contrôles du commit d169764 réussis ; nouveaux contrôles sauvegarde à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
-| 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire et douze héros intégrés ; équipements, décors et adversaires à produire, validation visuelle sur appareils à confirmer. | ChatGPT |
+| 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire, douze héros et douze équipements intégrés ; décors et adversaires à produire, validation visuelle sur appareils à confirmer. | ChatGPT |
 
 ## Tests
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 30 nov. 2026 | Contrôles GitHub douze héros HD (b354c90) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub dix héros HD (ec67f88) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub sanctuaire HD (5678f65) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub tuiles HD (0f90c69) | Réussis | Moteur et Chromium, déploiement terminé |
@@ -57,7 +58,8 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
-| 30 nov. 2026 | ChatGPT | Phase HD : Akari et Tsuki approuvés, détourés et intégrés en WebP 512 × 512 (282 990 octets cumulés), collection complète de douze sprites HD | Empreintes Git identiques ; aperçu sur fond violet relu ; contrôles étendus aux douze héros | CI et rendu en jeu à confirmer ; aucun changement du moteur ni de la sauvegarde |
+| 30 nov. 2026 | ChatGPT | Phase HD : douze équipements approuvés, détourés et normalisés en WebP 256 × 256 (303 784 octets cumulés), affichage commun et secours SVG | Découpe relue sur fond violet ; empreintes Git identiques ; tests du catalogue, dimensions, inventaire et forge ajoutés | CI et rendu en jeu à confirmer ; aucun changement des statistiques ni de la sauvegarde |
+| 30 nov. 2026 | ChatGPT | Phase HD : Akari et Tsuki approuvés, détourés et intégrés en WebP 512 × 512 (282 990 octets cumulés), collection complète de douze sprites HD | Contrôles GitHub et Chromium réussis (b354c90) | Rendu en jeu à confirmer ; aucun changement du moteur ni de la sauvegarde |
 | 30 nov. 2026 | ChatGPT | Phase HD : dix sprites détourés approuvés, WebP 512 × 512 (968 740 octets cumulés), affichage commun et secours SVG ; Akari et Tsuki provisoires | Contrôles GitHub et Chromium réussis (ec67f88) | Rendu réel et cohérence visuelle des accessoires à confirmer ; aucun rôle ni statistique modifié |
 | 30 nov. 2026 | ChatGPT | Phase HD : sanctuaire du Serment des lanternes, WebP 1448 × 1086, 423 266 octets ; ancien SVG en secours ; interface et tirages inchangés | Contrôles GitHub et Chromium réussis (5678f65) | Validation visuelle à confirmer |
 | 30 nov. 2026 | ChatGPT | Phase HD : trois illustrations originales des activités, WebP 1536 px de large, 509 816 octets cumulés ; SVG conservés en secours | Contrôles GitHub et Chromium réussis (0f90c69) | Rendu visuel et validation propriétaire à confirmer |

@@ -17,6 +17,10 @@ for(const [id,path] of Object.entries(vm.runInContext('DUMPLING_HD',context))){
 }
 assert.equal(vm.runInContext('Object.keys(EQUIPMENT_ART).sort().join(",")===equipmentCatalog().map(i=>i.id).sort().join(",")',context),true,'Illustrations pour tous les équipements');
 assert.equal(vm.runInContext('new Set(Object.values(EQUIPMENT_ART).map(i=>i[3])).size',context),12,'Douze silhouettes d’équipement');
+assert.equal(vm.runInContext('Object.keys(EQUIPMENT_HD).sort().join(",")===Object.keys(EQUIPMENT_ART).sort().join(",")',context),true,'Douze équipements HD correspondant au catalogue');
+for(const [id,path] of Object.entries(vm.runInContext('EQUIPMENT_HD',context))){
+ assert.ok(fs.existsSync(path),'Équipement HD absent : '+id);
+}
 assert.equal(vm.runInContext('Object.keys(RAID_ART).sort().join(",")===raidDefinitions().map(d=>d.id).sort().join(",")',context),true,'Portraits de tous les boss de raid');
 for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure'])assert.ok(fs.existsSync('assets/ui/adventure-'+area+'.svg'),'Décor absent : '+area);
 // Les ressources CSS locales doivent aussi exister, même si elles ne sont pas dans le HTML.

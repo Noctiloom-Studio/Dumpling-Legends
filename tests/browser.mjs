@@ -142,6 +142,13 @@ try {
   await inventory.waitFor({state:'visible'});
   assert.ok(await inventory.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Inventaire sans débordement horizontal');
   assert.ok(await page.locator('#inventory-grid svg[data-equipment-art]').count()>=3,'Icônes des objets possédés');
+  const equipmentIds=["bamboo-blade","iron-blade","celestial-sword","oni-blade","linen-robe","mist-armor","dragon-armor","jade-shell","jade-charm","moon-pendant","star-talisman","eclipse-seal"];
+  for(const id of equipmentIds){
+    const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/equipment/'+id+'.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
+    assert.deepEqual(size,[256,256],'Dimensions HD de '+id);
+  }
+  await page.waitForFunction(()=>{const icons=[...document.querySelectorAll('#inventory-grid svg[data-equipment-art]')];return icons.length>=3&&icons.every(el=>el.getAttribute('data-equipment-hd-ready')==='true'&&el.querySelector('[data-art-fallback]').getAttribute('visibility')==='hidden');});
+  assert.equal(await page.locator('#inventory-grid svg[data-equipment-hd-ready="true"]').count(),await page.locator('#inventory-grid svg[data-equipment-art]').count(),'Icônes HD de l’inventaire');
   await page.locator('#inventory-filter').selectOption('weapon');
   assert.equal(await page.locator('#inventory-grid .equipment-card').count(),await page.locator('#inventory-grid .equipment-badge').filter({hasText:'Arme'}).count(),'Filtre armes');
   await page.locator('#inventory-filter').selectOption('all');
@@ -151,6 +158,8 @@ try {
   const forgeCards=await page.locator('#forge-list .forge-card').count();
   assert.ok(forgeCards>=3);
   assert.equal(await page.locator('#forge-list svg[data-equipment-art]').count(),forgeCards);
+  await page.waitForFunction(()=>{const icons=[...document.querySelectorAll('#forge-list svg[data-equipment-art]')];return icons.length>=3&&icons.every(el=>el.getAttribute('data-equipment-hd-ready')==='true');});
+  assert.equal(await page.locator('#forge-list svg[data-equipment-hd-ready="true"]').count(),forgeCards,'Icônes HD de la forge');
   assert.equal(await page.locator('#forge-list .forge-level span').count(),forgeCards*5);
   await page.locator('#forge-list button:not(:disabled)').first().click();await page.locator('#forge-status').getByText('Modification enregistrée.').waitFor();await page.locator('#gacha-back').click();await page.locator('[data-dialog="quests"]').click();await page.locator('#missions-daily').click();assert.equal(await page.locator('#missions-daily').isDisabled(),true);
   await nav.locator('[data-dialog="menu"]').click();await page.locator('#back-title').click();await nav.waitFor({state:'hidden'});
