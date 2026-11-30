@@ -187,7 +187,27 @@ try {
   await page.locator('.battle-effect.is-visible').waitFor({state:'attached'});
   assert.equal(await page.locator('.battle-effect.is-visible').count(),1,'Un retour visuel du dernier tour');
   assert.ok(await page.locator('.battle-effect.is-visible').textContent(),'Valeur de l’impact');
-  await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');assert.equal(await page.locator('#battle-result').getAttribute('data-outcome'),'victory');
+  const fxCheck=await page.evaluate(()=>{
+    const live=document.getElementById('battle-live'),card=live.querySelector('.battle-unit[data-impact]');
+    const root=document.documentElement;
+    if(!card)return null;
+    const reduced=getComputedStyle(card,'::before').animationName;
+    const duration=live.style.getPropertyValue('--battle-fx-time');
+    const before=card.dataset.fx,turn=visualTurn;
+    renderBattle();
+    const stable=visualTurn===turn&&card.dataset.fx===before;
+    root.classList.remove('reduced-motion');
+    let normal;
+    try{normal=getComputedStyle(card,'::before').animationName;}finally{root.classList.add('reduced-motion');}
+    return {element:before,kind:card.dataset.impact,reduced,normal,duration,stable,systemReduced:matchMedia('(prefers-reduced-motion: reduce)').matches};
+  });
+  assert.ok(fxCheck&&['fire','water','nature','lightning','ice','wind','earth','moon','shadow'].includes(fxCheck.element),'Effet élémentaire du véritable attaquant');
+  assert.ok(['hit','skill','heal','shield'].includes(fxCheck.kind));
+  assert.equal(fxCheck.reduced,'none','Réduction des animations appliquée');
+  if(!fxCheck.systemReduced)assert.match(fxCheck.normal,/^fx-(pixel-burst|ward|restore)$/,'Animation normale disponible');
+  assert.equal(fxCheck.duration,'90ms','Effet synchronisé avec la vitesse ×4');
+  assert.ok(fxCheck.stable,'Un seul effet par tour, y compris après un nouveau rendu');
+  await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');assert.equal(await page.locator('#battle-result').getAttribute('data-outcome'),'victory');assert.equal(await page.locator('#battle-result .result-emblem').textContent(),'✦');
   await assertNav('home');
   await page.locator('#battle-village').click();await page.locator('#campaign-back').click();await page.locator('[data-dialog="inventory"]').click();const inventory=page.locator('#inventory-view');
   await inventory.waitFor({state:'visible'});

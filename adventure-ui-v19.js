@@ -25,23 +25,41 @@ function renderBattle(){if(!battle)return;const boss=battle.units.find(u=>u.hero
  $('manual-controls').hidden=battle.auto||battle.status!=='running';$('manual-actor').textContent=actor?'À '+actor.hero.name+' de jouer ('+actor.energy+' % énergie)':'Tour adverse…';$('manual-attack').disabled=!actor||battlePaused;$('manual-skill').disabled=!actor||actor.energy<100||battlePaused;$('manual-attack').setAttribute('aria-pressed',String(manualAction==='attack'));$('manual-skill').setAttribute('aria-pressed',String(manualAction==='skill'));$('manual-target-hint').textContent=actor?(manualTarget?'Cible : '+options.find(x=>x.key===manualTarget).hero.name:'Choisis '+(manualAction==='skill'&&['Gardien','Soigneur'].includes(actor.hero.role)?'un allié.':'un adversaire.')):'Les adversaires jouent automatiquement.';$('manual-confirm').disabled=!actor||!manualTarget||battlePaused;
  renderBattleImpact();if(battle.log.length)$('battle-event').textContent=battle.log[0];if($('battle-log').closest('details').open)$('battle-log').replaceChildren(...battle.log.map(s=>textNode('li',s)));}
 // Un retour visuel par tour résolu, sans relancer les animations lors d’un choix de cible.
-let visualBattle=null,visualTurn=-1;
+let visualBattle=null,visualTurn=-1,visualEnraged=false;
 function renderBattleImpact(){
+ const live=$('battle-live'),arena=live.querySelector('.battle-arena'),phase=$('raid-phase');
+ live.style.setProperty('--battle-fx-time',battleFxDuration(battleSpeed)+'ms');
  if(visualBattle===battle&&visualTurn===battle.turn)return;
+ if(visualBattle!==battle)visualEnraged=false;
  visualBattle=battle;visualTurn=battle.turn;
- const arena=$('battle-live');
- for(const card of arena.querySelectorAll('.battle-unit')){delete card.dataset.impact;const effect=card.querySelector('.battle-effect');effect.classList.remove('is-visible');effect.textContent='';}
- const last=battle.last;if(!last)return;
- const target=arena.querySelector('[data-unit="'+last.target+'"]');if(!target)return;
+ const enraged=battle.units.some(u=>u.hero.mechanic&&u.enraged);
+ phase.dataset.enraged=String(enraged);
+ delete phase.dataset.phaseShift;delete arena.dataset.raidFx;
+ for(const card of live.querySelectorAll('.battle-unit')){
+  delete card.dataset.impact;delete card.dataset.fx;delete card.dataset.cast;delete card.dataset.raidFx;
+  const effect=card.querySelector('.battle-effect');effect.classList.remove('is-visible');effect.textContent='';
+ }
+ const last=battle.last;
+ const actor=last&&battle.units.find(u=>u.key===last.actor);
+ const fx=battleFxFor(last,actor?.hero);
+ const target=last&&live.querySelector('[data-unit="'+last.target+'"]');
+ // Une seule reprise de mise en page pour relancer les animations locales.
+ void arena.offsetWidth;
+ if(enraged&&!visualEnraged)phase.dataset.phaseShift='true';
+ visualEnraged=enraged;
+ if(!fx||!target)return;
  const effect=target.querySelector('.battle-effect');
  effect.dataset.kind=last.kind;effect.textContent=last.kind==='heal'?'+'+last.amount+' PV':last.kind==='shield'?'+'+last.amount+' bouclier':last.amount===0?'Bloqué':'−'+last.amount;
- // Force uniquement la reprise de l’effet local lorsque deux tours touchent la même unité.
- void effect.offsetWidth;target.dataset.impact=last.kind;effect.classList.add('is-visible');
+ target.dataset.impact=fx.kind;target.dataset.fx=fx.element;
+ if(fx.mechanic){arena.dataset.raidFx=fx.mechanic;target.dataset.raidFx=fx.mechanic;}
+ const source=live.querySelector('[data-unit="'+last.actor+'"]');
+ if(source&&source!==target)source.dataset.cast=fx.cast;
+ effect.classList.add('is-visible');
 }
 function scheduleBattle(){stopBattleTimer();if(battlePaused||document.hidden||!battle||battle.status!=='running'||battleScreen.hidden||battleEngine.awaiting(battle))return;battleTimer=setTimeout(()=>{battleTimer=null;if(battlePaused||!battle||battleScreen.hidden||battle.status!=='running'||battleEngine.awaiting(battle))return;battleEngine.step(battle);renderBattle();if(battle.status==='running')scheduleBattle();else finishBattle();},480/battleSpeed);}
 function startBattle(){if(!profile.team.length)return;stopBattleTimer();battle=battleEngine.start(profile.team.map(id=>({hero:byHero(id),stats:heroSystem.stats(id,profile)})),(encounter==='raid'?raids.enemies(raidId,raidLevel):encounter==='dungeon'?dungeons.enemies(dungeonId,dungeonLevel):campaign.enemies(activeStage)));battle.auto=$('battle-mode').value==='auto';resetManual();$('battle-enemies').replaceChildren();$('battle-allies').replaceChildren();battleSpeed=sessionSettings.speed;battlePaused=false;battleSaved=false;$('battle-event').textContent='Le combat commence.';$('battle-heading').textContent=encounter==='raid'?raids.get(raidId,raidLevel).name:encounter==='dungeon'?dungeons.get(dungeonId,dungeonLevel).name:campaign.get(activeStage).name;battleView('live');renderBattle();scheduleBattle();}
 function saveBattleResult(){if(!battle||battle.status==='running'||battleSaved)return;const r=encounter==='raid'?raids.settle(profile,raidId,raidLevel,battle):encounter==='dungeon'?dungeons.settle(profile,dungeonId,dungeonLevel,battle):campaign.settle(profile,activeStage,battle);if(r.ok&&battle.status==='victory'){missionRecord(r.next,'wins');if(encounter==='dungeon')missionRecord(r.next,'dungeon');if(encounter==='raid')missionRecord(r.next,'raid');}if(!r.ok||!persistNext(r.next)){$('battle-result-text').textContent='Sauvegarde indisponible. Réessaie pour enregistrer le résultat.';$('battle-retry-save').hidden=false;$('battle-replay').disabled=true;$('battle-village').disabled=true;$('battle-next').hidden=true;return;}battleSaved=true;updateGacha();$('battle-retry-save').hidden=true;$('battle-replay').disabled=false;$('battle-village').disabled=false;$('battle-next').hidden=battle.status!=='victory'||(encounter==='raid'?raidLevel>=3:encounter==='dungeon'?dungeonLevel>=5:activeStage>=30);$('battle-next').textContent=encounter!=='campaign'?'Difficulté suivante':'Niveau suivant';$('battle-result-text').textContent=battle.status==='victory'?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+' · '+num(r.coins)+' pièces'+(r.gems?' · '+r.gems+' cristaux':'')+(r.first?' · Première victoire !':' · Récompense de répétition.')+(r.itemId?' · Objet : '+equipment.get(r.itemId).name:''):'Aucune récompense. Tes héros sont de nouveau en pleine santé.';}
-function finishBattle(){stopBattleTimer();$('battle-result').dataset.outcome=battle.status;battleView('result');$('battle-result-title').textContent=battle.status==='victory'?'Victoire !':'Défaite';$('battle-heading').textContent='Résultat du combat';saveBattleResult();}
+function finishBattle(){stopBattleTimer();$('battle-result').dataset.outcome=battle.status;$('battle-result').querySelector('.result-emblem').textContent=battle.status==='victory'?'✦':'◇';battleView('result');$('battle-result-title').textContent=battle.status==='victory'?'Victoire !':'Défaite';$('battle-heading').textContent='Résultat du combat';saveBattleResult();}
 function leaveBattle(){if(battle&&battle.status==='running'&&!window.confirm('Abandonner ce combat sans récompense ?'))return;if(battle&&battle.status!=='running'&&!battleSaved&&!window.confirm('Quitter sans enregistrer le résultat ?'))return;stopBattleTimer();battle=null;battleScreen.hidden=true;if(encounter==='raid')openRaids(raidId,raidLevel);else if(encounter==='dungeon')openDungeons(dungeonId,dungeonLevel);else openCampaign(activeStage);}
 const previousOpenDialog=openDialog;openDialog=function(kind,label){if(kind==='campaign')return openCampaign();if(kind==='dungeons')return openDungeons();if(kind==='raid')return openRaids();return previousOpenDialog(kind,label);};
 $('battle-start').addEventListener('click',startBattle);$('battle-back').addEventListener('click',leaveBattle);$('battle-village').addEventListener('click',leaveBattle);$('battle-replay').addEventListener('click',()=>encounter==='raid'?openRaidBattle(raidId,raidLevel):encounter==='dungeon'?openDungeonBattle(dungeonId,dungeonLevel):openBattle(activeStage));$('battle-retry-save').addEventListener('click',saveBattleResult);$('battle-edit-team').addEventListener('click',()=>{battleScreen.hidden=true;openTeam();});$('battle-auto').addEventListener('click',()=>{if(!battle)return;battle.auto=!battle.auto;resetManual();renderBattle();scheduleBattle();});$('battle-speed').addEventListener('click',()=>{battleSpeed=battleSpeed===1?2:battleSpeed===2?4:1;renderBattle();scheduleBattle();});$('battle-pause').addEventListener('click',()=>{battlePaused=!battlePaused;renderBattle();scheduleBattle();});
