@@ -155,6 +155,27 @@ try {
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns-illustration\.webp/);
   assert.equal(await page.locator('#battle-allies .battle-unit').count(),5);
+  // Vérifie les portraits à partir des véritables adversaires des trois chapitres.
+  const campaignBosses=await page.evaluate(async()=>{
+    const bt=createBattleEngine(),cs=createCampaign(bt,createSummonEngine().normalize);
+    const results=[];
+    for(const level of [10,20,30]){
+      const hero=cs.enemies(level)[0],svg=sprite(hero),image=svg.querySelector('image');
+      if(!image)throw Error('Portrait absent : '+hero.id);
+      const ready=new Promise((resolve,reject)=>{
+        image.addEventListener('load',resolve,{once:true});
+        image.addEventListener('error',()=>reject(Error('Portrait illisible : '+hero.id)),{once:true});
+      });
+      svg.style.position='absolute';svg.style.visibility='hidden';document.body.append(svg);
+      try{
+        if(svg.getAttribute('data-enemy-hd-ready')!=='true')await ready;
+        const img=new Image();img.src=image.getAttribute('href');await img.decode();
+        results.push([hero.id,svg.getAttribute('data-campaign-boss-art'),image.getAttribute('href'),svg.getAttribute('data-enemy-hd-ready'),svg.querySelector('[data-art-fallback]').getAttribute('visibility'),img.naturalWidth,img.naturalHeight]);
+      }finally{svg.remove();}
+    }
+    return results;
+  });
+  assert.deepEqual(campaignBosses,[10,20,30].map(level=>['boss'+level,'boss'+level,'assets/enemies/boss'+level+'.webp','true','hidden',512,512]),'Trois boss de campagne HD raccordés au moteur');
   await page.waitForFunction(()=>{const foes=[...document.querySelectorAll('#battle-enemies .battle-unit svg')];return foes.length>0&&foes.every(s=>s.getAttribute('data-enemy-hd-ready')==='true'&&s.querySelector('[data-art-fallback]').getAttribute('visibility')==='hidden');});
   for(const id of ['bandit','wisp','scout','shade','herbalist']){
     const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/enemies/'+id+'.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);

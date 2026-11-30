@@ -27,6 +27,12 @@ for(const [id,path] of Object.entries(vm.runInContext('RAID_HD',context)))assert
 assert.equal(vm.runInContext('Object.keys(ENEMY_HD).sort().join(",")===createBattleEngine().enemies.map(h=>h.id).sort().join(",")',context),true,'Cinq familles HD correspondant au moteur');
 for(const [id,path] of Object.entries(vm.runInContext('ENEMY_HD',context)))assert.ok(fs.existsSync(path),'Sprite HD ennemi absent : '+id);
 assert.equal(vm.runInContext(`(()=>{
+ const bt=createBattleEngine(),cs=createCampaign(bt,createSummonEngine().normalize);
+ const bosses=cs.stages.filter(s=>s.boss).map(s=>cs.enemies(s.id)[0]);
+ return Object.keys(CAMPAIGN_BOSS_HD).sort().join(",")===bosses.map(h=>h.id).sort().join(",")&&bosses.every(h=>campaignBossArtId(h)===h.id)&&cs.stages.every(s=>cs.enemies(s.id).every(h=>campaignBossArtId(h)===(h.id.startsWith('boss')?h.id:null)))&&bt.enemies.every(h=>campaignBossArtId(h)===null)&&raidDefinitions().every(d=>campaignBossArtId({id:'raid-'+d.id})===null);
+})()`,context),true,'Correspondance exclusive des trois boss de campagne');
+for(const [id,path] of Object.entries(vm.runInContext('CAMPAIGN_BOSS_HD',context)))assert.ok(fs.existsSync(path),'Sprite HD boss de campagne absent : '+id);
+assert.equal(vm.runInContext(`(()=>{
  const bt=createBattleEngine(),normalize=createSummonEngine().normalize,cs=createCampaign(bt,normalize),du=createDungeons(bt,normalize);
  const matches=h=>enemyArtId(h)===bt.enemies.find(e=>e.gear===h.gear)?.id;
  return bt.enemies.every(matches)&&cs.stages.every(s=>cs.enemies(s.id).every(h=>h.id.startsWith('boss')?enemyArtId(h)===null:matches(h)))&&du.definitions.every(d=>[1,2,3,4,5].every(l=>du.enemies(d.id,l).every(matches)))&&enemyArtId({id:'bao',gear:'shield'})===null;

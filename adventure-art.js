@@ -77,7 +77,7 @@ function createRaidPortrait(hero){
 }
 
 // Bestiaire ordinaire : les variantes du moteur conservent le type d'accessoire.
-// Les boss de campagne sont exclus en attendant leurs portraits spécifiques.
+// Les boss de campagne utilisent un catalogue graphique distinct.
 const ENEMY_HD=Object.freeze({
   "bandit": "assets/enemies/bandit.webp",
   "wisp": "assets/enemies/wisp.webp",
@@ -92,9 +92,20 @@ function enemyArtId(hero){
  if(!/^(?:stage\d+-\d+|(?:forge|jade|moon|treasure)-[1-5]-\d+)$/.test(id))return null;
  return Object.prototype.hasOwnProperty.call(ENEMY_GEAR,hero.gear)?ENEMY_GEAR[hero.gear]:null;
 }
+const CAMPAIGN_BOSS_HD=Object.freeze({
+  "boss10": "assets/enemies/boss10.webp",
+  "boss20": "assets/enemies/boss20.webp",
+  "boss30": "assets/enemies/boss30.webp"
+});
+function campaignBossArtId(hero){
+ const id=String(hero?.id||'');
+ return Object.prototype.hasOwnProperty.call(CAMPAIGN_BOSS_HD,id)?id:null;
+}
 function attachEnemyHD(svg,hero){
- const id=enemyArtId(hero);if(!id)return;
+ const bossId=campaignBossArtId(hero),id=bossId||enemyArtId(hero);if(!id)return;
+ const src=bossId?CAMPAIGN_BOSS_HD[id]:ENEMY_HD[id];
  svg.setAttribute('data-enemy-art',id);
+ if(bossId)svg.setAttribute('data-campaign-boss-art',id);
  const ns=svg.namespaceURI,fallback=document.createElementNS(ns,'g');
  fallback.setAttribute('data-art-fallback','');
  while(svg.firstChild)fallback.append(svg.firstChild);
@@ -108,5 +119,5 @@ function attachEnemyHD(svg,hero){
   svg.setAttribute('data-enemy-hd-ready','true');
  },{once:true});
  image.addEventListener('error',()=>{image.remove();svg.setAttribute('data-enemy-hd-ready','false');},{once:true});
- svg.append(image);image.setAttribute('href',ENEMY_HD[id]);
+ svg.append(image);image.setAttribute('href',src);
 }
