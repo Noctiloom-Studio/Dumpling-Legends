@@ -57,9 +57,9 @@ try {
   assert.equal(portraits.length,12,'Douze portraits');
   assert.equal(new Set(portraits.map(p=>p.id)).size,12,'Identifiants uniques');
   assert.equal(new Set(portraits.map(p=>p.shape)).size,12,'Silhouettes individuelles');
-  const hdIds=["bao","miso","nori","suki","yuzu","mochi","sakura","raijin","kumo","haku"];
+  const hdIds=["bao","miso","nori","suki","yuzu","mochi","sakura","raijin","kumo","haku","akari","tsuki"];
   await page.waitForFunction(ids=>ids.every(id=>document.querySelector('#collection-grid svg[data-hero-art="'+id+'"][data-hd-ready="true"]')),hdIds);
-  assert.equal(await page.locator('#collection-grid svg[data-hd-ready="true"]').count(),10,'Dix sprites HD chargés');
+  assert.equal(await page.locator('#collection-grid svg[data-hd-ready="true"]').count(),12,'Douze sprites HD chargés');
   for(const id of hdIds){
     const hero=page.locator('#collection-grid svg[data-hero-art="'+id+'"]');
     assert.equal(await hero.locator('image').getAttribute('href'),'assets/heroes/'+id+'.webp');
@@ -67,7 +67,7 @@ try {
     const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/heroes/'+id+'.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
     assert.deepEqual(size,[512,512],'Dimensions du héros '+id);
   }
-  for(const id of ['akari','tsuki'])assert.equal(await page.locator('#collection-grid svg[data-hero-art="'+id+'"] image').count(),0,'Sprite provisoire '+id);
+  for(const id of ['akari','tsuki'])assert.equal(await page.locator('#collection-grid svg[data-hero-art="'+id+'"][data-hd-ready="true"] image').count(),1,'Sprite SSR HD '+id);
   assert.equal(portraits.filter(p=>p.locked).length,7,'Héros non découverts masqués');
   await page.locator('#collection-grid .hero-card-action').first().click();await page.locator('#hero-view').waitFor({state:'visible'});
   assert.equal(await page.locator('#hero-detail svg[data-hero-art]').count(),1,'Portrait dans la fiche');

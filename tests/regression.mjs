@@ -9,7 +9,8 @@ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Se
 const context=vm.createContext({console});for(const script of scripts.filter(s=>!s.startsWith('app-')&&!s.startsWith('adventure-ui-')))vm.runInContext(fs.readFileSync(script,'utf8'),context,{filename:script});
 assert.equal(vm.runInContext('Object.keys(DUMPLING_ART).sort().join(",")===createSummonEngine().heroes.map(h=>h.id).sort().join(",")',context),true,'Portraits pour tous les héros');
 assert.equal(vm.runInContext('new Set(Object.values(DUMPLING_ART).map(h=>h.shape)).size',context),12,'Silhouettes distinctes');
-assert.equal(vm.runInContext('Object.keys(DUMPLING_HD).length',context),10,'Dix sprites HD');
+assert.equal(vm.runInContext('Object.keys(DUMPLING_HD).length',context),12,'Douze sprites HD');
+assert.equal(vm.runInContext('Object.keys(DUMPLING_HD).sort().join(",")===Object.keys(DUMPLING_ART).sort().join(",")',context),true,'Illustrations HD pour tous les héros');
 for(const [id,path] of Object.entries(vm.runInContext('DUMPLING_HD',context))){
  assert.ok(vm.runInContext('Object.keys(DUMPLING_ART)',context).includes(id),'Identifiant HD connu');
  assert.ok(fs.existsSync(path),'Sprite HD absent : '+path);

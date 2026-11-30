@@ -169,7 +169,9 @@ const DUMPLING_HD=Object.freeze({
   "sakura": "assets/heroes/sakura.webp",
   "raijin": "assets/heroes/raijin.webp",
   "kumo": "assets/heroes/kumo.webp",
-  "haku": "assets/heroes/haku.webp"
+  "haku": "assets/heroes/haku.webp",
+  "akari": "assets/heroes/akari.webp",
+  "tsuki": "assets/heroes/tsuki.webp"
 });
 function attachDumplingHD(svg,hero){
   const src=Object.prototype.hasOwnProperty.call(DUMPLING_HD,hero.id)?DUMPLING_HD[hero.id]:null;
