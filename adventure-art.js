@@ -75,3 +75,38 @@ function createRaidPortrait(hero){
  const add=(shape,fill,outline=false)=>{const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shape);path.setAttribute('fill',fill);if(outline){path.setAttribute('stroke','#25182e');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linejoin','miter');}svg.append(path);};
  add('M10 80H86V84H10Z','#150d20');add(d.extra,shade,true);add(d.body,base,true);add(d.head,light,true);add(d.detail,shade);add(d.highlight,gold);attachRaidHD(svg,id);return svg;
 }
+
+// Bestiaire ordinaire : les variantes du moteur conservent le type d'accessoire.
+// Les boss de campagne sont exclus en attendant leurs portraits spécifiques.
+const ENEMY_HD=Object.freeze({
+  "bandit": "assets/enemies/bandit.webp",
+  "wisp": "assets/enemies/wisp.webp",
+  "scout": "assets/enemies/scout.webp",
+  "shade": "assets/enemies/shade.webp",
+  "herbalist": "assets/enemies/herbalist.webp"
+});
+const ENEMY_GEAR=Object.freeze({shield:'bandit',hat:'wisp',bow:'scout',mask:'shade',leaf:'herbalist'});
+function enemyArtId(hero){
+ const id=String(hero?.id||'');
+ if(Object.prototype.hasOwnProperty.call(ENEMY_HD,id))return id;
+ if(!/^(?:stage\d+-\d+|(?:forge|jade|moon|treasure)-[1-5]-\d+)$/.test(id))return null;
+ return Object.prototype.hasOwnProperty.call(ENEMY_GEAR,hero.gear)?ENEMY_GEAR[hero.gear]:null;
+}
+function attachEnemyHD(svg,hero){
+ const id=enemyArtId(hero);if(!id)return;
+ svg.setAttribute('data-enemy-art',id);
+ const ns=svg.namespaceURI,fallback=document.createElementNS(ns,'g');
+ fallback.setAttribute('data-art-fallback','');
+ while(svg.firstChild)fallback.append(svg.firstChild);
+ svg.append(fallback);
+ const image=document.createElementNS(ns,'image');
+ image.setAttribute('width','64');image.setAttribute('height','64');
+ image.setAttribute('preserveAspectRatio','xMidYMid meet');
+ image.setAttribute('visibility','hidden');
+ image.addEventListener('load',()=>{
+  fallback.setAttribute('visibility','hidden');image.removeAttribute('visibility');
+  svg.setAttribute('data-enemy-hd-ready','true');
+ },{once:true});
+ image.addEventListener('error',()=>{image.remove();svg.setAttribute('data-enemy-hd-ready','false');},{once:true});
+ svg.append(image);image.setAttribute('href',ENEMY_HD[id]);
+}

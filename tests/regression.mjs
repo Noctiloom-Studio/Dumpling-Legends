@@ -24,6 +24,13 @@ for(const [id,path] of Object.entries(vm.runInContext('EQUIPMENT_HD',context))){
 assert.equal(vm.runInContext('Object.keys(RAID_ART).sort().join(",")===raidDefinitions().map(d=>d.id).sort().join(",")',context),true,'Portraits de tous les boss de raid');
 assert.equal(vm.runInContext('Object.keys(RAID_HD).sort().join(",")===Object.keys(RAID_ART).sort().join(",")',context),true,'Trois colosses HD correspondant au moteur');
 for(const [id,path] of Object.entries(vm.runInContext('RAID_HD',context)))assert.ok(fs.existsSync(path),'Sprite HD de raid absent : '+id);
+assert.equal(vm.runInContext('Object.keys(ENEMY_HD).sort().join(",")===createBattleEngine().enemies.map(h=>h.id).sort().join(",")',context),true,'Cinq familles HD correspondant au moteur');
+for(const [id,path] of Object.entries(vm.runInContext('ENEMY_HD',context)))assert.ok(fs.existsSync(path),'Sprite HD ennemi absent : '+id);
+assert.equal(vm.runInContext(`(()=>{
+ const bt=createBattleEngine(),normalize=createSummonEngine().normalize,cs=createCampaign(bt,normalize),du=createDungeons(bt,normalize);
+ const matches=h=>enemyArtId(h)===bt.enemies.find(e=>e.gear===h.gear)?.id;
+ return bt.enemies.every(matches)&&cs.stages.every(s=>cs.enemies(s.id).every(h=>h.id.startsWith('boss')?enemyArtId(h)===null:matches(h)))&&du.definitions.every(d=>[1,2,3,4,5].every(l=>du.enemies(d.id,l).every(matches)))&&enemyArtId({id:'bao',gear:'shield'})===null;
+})()`,context),true,'Correspondances graphiques des ennemis de campagne et donjon sans modifier le moteur');
 for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){
  assert.ok(fs.existsSync('assets/ui/adventure-'+area+'.svg'),'Décor absent : '+area);
  assert.ok(fs.existsSync('assets/ui/adventure-'+area+'-illustration.webp'),'Illustration absente : '+area);

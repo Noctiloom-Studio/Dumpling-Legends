@@ -155,6 +155,11 @@ try {
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns-illustration\.webp/);
   assert.equal(await page.locator('#battle-allies .battle-unit').count(),5);
+  await page.waitForFunction(()=>{const foes=[...document.querySelectorAll('#battle-enemies .battle-unit svg')];return foes.length>0&&foes.every(s=>s.getAttribute('data-enemy-hd-ready')==='true'&&s.querySelector('[data-art-fallback]').getAttribute('visibility')==='hidden');});
+  for(const id of ['bandit','wisp','scout','shade','herbalist']){
+    const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/enemies/'+id+'.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
+    assert.deepEqual(size,[512,512],'Dimensions HD de '+id);
+  }
   assert.ok(await page.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène sans débordement horizontal');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();
