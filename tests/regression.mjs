@@ -22,6 +22,8 @@ for(const [id,path] of Object.entries(vm.runInContext('EQUIPMENT_HD',context))){
  assert.ok(fs.existsSync(path),'Équipement HD absent : '+id);
 }
 assert.equal(vm.runInContext('Object.keys(RAID_ART).sort().join(",")===raidDefinitions().map(d=>d.id).sort().join(",")',context),true,'Portraits de tous les boss de raid');
+assert.equal(vm.runInContext('Object.keys(RAID_HD).sort().join(",")===Object.keys(RAID_ART).sort().join(",")',context),true,'Trois colosses HD correspondant au moteur');
+for(const [id,path] of Object.entries(vm.runInContext('RAID_HD',context)))assert.ok(fs.existsSync(path),'Sprite HD de raid absent : '+id);
 for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){
  assert.ok(fs.existsSync('assets/ui/adventure-'+area+'.svg'),'Décor absent : '+area);
  assert.ok(fs.existsSync('assets/ui/adventure-'+area+'-illustration.webp'),'Illustration absente : '+area);

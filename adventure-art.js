@@ -41,6 +41,31 @@ const RAID_ART=Object.freeze({
     "extra": "M8 56H13V48H18V41H24V46H20V52H16V60H8Z"
   }
 });
+// Sprites HD validés ; le dessin SVG reste disponible en secours.
+const RAID_HD=Object.freeze({
+  "oni": "assets/raids/oni.webp",
+  "turtle": "assets/raids/turtle.webp",
+  "moon-dragon": "assets/raids/moon-dragon.webp"
+});
+function attachRaidHD(svg,id){
+ const src=Object.prototype.hasOwnProperty.call(RAID_HD,id)?RAID_HD[id]:null;
+ if(!src)return;
+ const ns=svg.namespaceURI,fallback=document.createElementNS(ns,'g');
+ fallback.setAttribute('data-art-fallback','');
+ while(svg.firstChild)fallback.append(svg.firstChild);
+ svg.append(fallback);
+ const image=document.createElementNS(ns,'image');
+ image.setAttribute('width','96');image.setAttribute('height','88');
+ image.setAttribute('preserveAspectRatio','xMidYMid meet');
+ image.setAttribute('visibility','hidden');
+ image.addEventListener('load',()=>{
+  fallback.setAttribute('visibility','hidden');
+  image.removeAttribute('visibility');
+  svg.setAttribute('data-raid-hd-ready','true');
+ },{once:true});
+ image.addEventListener('error',()=>{image.remove();svg.setAttribute('data-raid-hd-ready','false');},{once:true});
+ svg.append(image);image.setAttribute('href',src);
+}
 function createRaidPortrait(hero){
  const id=String(hero.id||'').replace(/^raid-/,'');
  const d=Object.prototype.hasOwnProperty.call(RAID_ART,id)?RAID_ART[id]:null;
@@ -48,5 +73,5 @@ function createRaidPortrait(hero){
  const [base,light,gold,shade]=d.colors,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 96 88');svg.setAttribute('aria-hidden','true');svg.setAttribute('shape-rendering','crispEdges');svg.setAttribute('data-raid-art',id);
  const add=(shape,fill,outline=false)=>{const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shape);path.setAttribute('fill',fill);if(outline){path.setAttribute('stroke','#25182e');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linejoin','miter');}svg.append(path);};
- add('M10 80H86V84H10Z','#150d20');add(d.extra,shade,true);add(d.body,base,true);add(d.head,light,true);add(d.detail,shade);add(d.highlight,gold);return svg;
+ add('M10 80H86V84H10Z','#150d20');add(d.extra,shade,true);add(d.body,base,true);add(d.head,light,true);add(d.detail,shade);add(d.highlight,gold);attachRaidHD(svg,id);return svg;
 }

@@ -112,6 +112,23 @@ try {
   await page.locator('[data-dialog="raid"]').click();
   const raid=page.locator('#raid-screen');await raid.waitFor({state:'visible'});
   assert.equal(await raid.locator('svg[data-raid-art]').count(),3,'Trois boss illustrés');
+  await page.waitForFunction(()=>{const icons=[...document.querySelectorAll('#raid-list svg[data-raid-art]')];return icons.length===3&&icons.every(el=>el.getAttribute('data-raid-hd-ready')==='true'&&el.querySelector('[data-art-fallback]').getAttribute('visibility')==='hidden');});
+  for(const id of ['oni','turtle','moon-dragon']){
+    const portrait=raid.locator('svg[data-raid-art="'+id+'"]');
+    assert.equal(await portrait.locator('image').getAttribute('href'),'assets/raids/'+id+'.webp');
+    const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/raids/'+id+'.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
+    assert.deepEqual(size,[512,512],'Dimensions HD du colosse '+id);
+    const combatPortrait=await page.evaluate(id=>new Promise((resolve,reject)=>{
+      const svg=createRaidPortrait({id:'raid-'+id});
+      const image=svg.querySelector('image');
+      if(!image){reject(Error('Sprite de combat absent'));return;}
+      const done=()=>{const result=svg.getAttribute('data-raid-hd-ready')==='true';svg.remove();resolve(result);};
+      image.addEventListener('load',done,{once:true});image.addEventListener('error',done,{once:true});
+      svg.style.position='absolute';svg.style.visibility='hidden';document.body.append(svg);
+      if(svg.hasAttribute('data-raid-hd-ready'))done();
+    }),id);
+    assert.ok(combatPortrait,'Sprite HD pour identifiant de combat '+id);
+  }
   for(const id of ['oni','turtle','moon-dragon']){
     await raid.locator('.raid-card[data-area="'+id+'"]').click();
     assert.equal(await raid.locator('.raid-card[aria-pressed="true"]').getAttribute('data-area'),id);
