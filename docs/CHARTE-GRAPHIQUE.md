@@ -43,3 +43,7 @@ Les nouveaux assets doivent conserver les identifiants, les proportions et les e
 ### Village principal — composition
 
 `village-composition.css` dégage le paysage existant et rassemble les quatre raccourcis dans un dock au pied du décor. Le nom du lieu devient le titre unique. Campagne en vedette, donjons et raids en duo sur mobile ; activités latérales sur PC paysage à partir de 900 px et sur paysage compact. Le HUD, les identifiants, les actions et la navigation globale sont conservés. Les contrôles Chromium vérifient la place libre du décor, les limites des commandes, la séparation des zones et la présence du dock.
+
+### Invocation — composition
+
+`invocation-composition.css` agrandit les deux héros vedettes sur le sanctuaire, affine leur cadre et garde le décor visible. Tirages côte à côte, accès quotidien et collection regroupés. Résultats en trois colonnes sur mobile, cinq sur tablette et PC, avec fonds par rareté. Les coûts, probabilités, récompenses et mécanismes de sauvegarde sont inchangés. Nouveau contrôle de composition et parcours de dix tirages dans un contexte Chromium jetable.

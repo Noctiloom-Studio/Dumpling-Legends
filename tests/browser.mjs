@@ -22,6 +22,21 @@ async function assertVillageComposition(village,viewport){
  assert.deepEqual(result.clipped,[],'Commandes non rognées');
  assert.equal(result.horizontal,false,'Village sans débordement horizontal');
 }
+async function assertInvocationComposition(view,viewport){
+ const result=await view.evaluate(el=>{
+  const banner=el.querySelector('.banner'),controls=el.querySelector('.invocation-controls'),links=el.querySelector('.invocation-links');
+  const a=banner.getBoundingClientRect(),b=controls.getBoundingClientRect();
+  const portraits=[...banner.querySelectorAll('svg[data-hero-art]')];
+  const buttons=[...controls.querySelectorAll('button')];
+  return {separated:a.bottom<=b.top+1||a.right<=b.left+1,portraitHeights:portraits.map(p=>p.getBoundingClientRect().height),links:links.querySelectorAll('button').length,horizontal:el.scrollWidth>el.clientWidth+1,clipped:buttons.filter(x=>{const r=x.getBoundingClientRect();return r.height<43||r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1;}).map(x=>x.id)};
+ });
+ assert.ok(result.separated,'Bannière et tirages séparés : '+JSON.stringify(viewport));
+ assert.equal(result.portraitHeights.length,2);
+ assert.ok(result.portraitHeights.every(h=>h>=80),'Héros vedettes mis en valeur');
+ assert.equal(result.links,2);
+ assert.equal(result.horizontal,false,'Invocation sans débordement horizontal');
+ assert.deepEqual(result.clipped,[],'Commandes de tirage non rognées');
+}
 const browser=await chromium.launch({headless:true});
 try {
  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
@@ -64,6 +79,7 @@ try {
   await nav.locator('#village-home').click();await village.waitFor({state:'visible'});await assertNav('home');
   await page.locator('[data-dialog="summon"]').click();
   const summon=page.locator('#summon-view');await summon.waitFor({state:'visible'});
+  await assertInvocationComposition(summon,viewport);
   assert.equal(await summon.locator('.banner-heroes .hero-card').count(),2,'Deux héros vedettes');
   assert.match(await summon.locator('.banner').evaluate(el=>getComputedStyle(el).backgroundImage),/summon-sanctuary\.svg/);
   const loaded=await page.evaluate(async()=>{const image=new Image();image.src='assets/ui/summon-sanctuary.svg';await image.decode();return image.naturalWidth>0;});
@@ -316,6 +332,32 @@ try {
   await context.close();console.log('Navigation responsive',viewport,'OK');
  }
  // Audit des secours, dans un contexte vierge sans modification de progression.
+ // Tirage réel dans un contexte jetable, sans toucher à la progression des parcours principaux.
+ const summonContext=await browser.newContext({viewport:{width:390,height:844}});
+ const summonPage=await summonContext.newPage();const summonErrors=[];
+ summonPage.on('pageerror',e=>summonErrors.push(e.message));
+ await summonPage.goto(baseURL);
+ await summonPage.locator('#title-screen [data-dialog="settings"]').click();
+ await summonPage.locator('#setting-fullscreen').uncheck();
+ await summonPage.locator('#setting-motion').check();
+ await summonPage.locator('#settings-close').click();
+ await summonPage.locator('#play').click();
+ await summonPage.locator('#global-nav [data-dialog="summon"]').click();
+ await summonPage.locator('#summon-view').waitFor({state:'visible'});
+ const initialGems=await summonPage.locator('#gacha-gems').textContent();
+ assert.equal(Number(initialGems.replace(/\s/g,'')),300,'Cristaux initiaux');
+ await summonPage.locator('#summon-ten').click();
+ await summonPage.locator('#result-view').waitFor({state:'visible'});
+ assert.equal(await summonPage.locator('#result-grid .hero-card').count(),10,'Dix résultats');
+ assert.equal(await summonPage.locator('#gacha-gems').textContent(),'0','Coût du tirage inchangé');
+ await summonPage.waitForFunction(()=>[...document.querySelectorAll('#result-grid svg[data-hero-art]')].every(el=>el.dataset.hdReady==='true'));
+ assert.ok(await summonPage.locator('#result-view').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Résultats sans débordement horizontal');
+ await capture(summonPage,{width:390,height:844},'14-resultats-invocation');
+ await summonPage.locator('#result-back').click();
+ assert.ok(await summonPage.locator('#summon-ten').isDisabled(),'Tirage indisponible sans cristaux');
+ assert.deepEqual(summonErrors,[]);
+ await summonContext.close();
+ console.log('Tirage réel et résultats OK');
  const fallbackContext=await browser.newContext({viewport:{width:390,height:844}});
  const fallbackPage=await fallbackContext.newPage();
  const blocked=[];
