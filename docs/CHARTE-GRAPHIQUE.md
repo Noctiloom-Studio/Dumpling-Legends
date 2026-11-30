@@ -47,3 +47,7 @@ Les nouveaux assets doivent conserver les identifiants, les proportions et les e
 ### Invocation — composition
 
 `invocation-composition.css` agrandit les deux héros vedettes sur le sanctuaire, affine leur cadre et garde le décor visible. Tirages côte à côte, accès quotidien et collection regroupés. Résultats en trois colonnes sur mobile, cinq sur tablette et PC, avec fonds par rareté. Les coûts, probabilités, récompenses et mécanismes de sauvegarde sont inchangés. Nouveau contrôle de composition et parcours de dix tirages dans un contexte Chromium jetable.
+
+### Collection et fiches — composition
+
+`heroes-composition.css` renforce les fonds de rareté, agrandit les portraits, conserve les grilles 3/4/6 et les silhouettes des héros non découverts. Fiche : portrait central, quatre caractéristiques sur une ligne, puissance mise en évidence, équipements et compétences hiérarchisés. Les actions de progression et leurs coûts sont inchangés. Le défilement vertical reste autorisé. Contrôles de dimensions, de commandes et captures dédiées de fiche dans Chromium.

@@ -26,7 +26,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | --- | --- | --- | --- |
 | 1 | DEV 17 : sauvegardes | Plan approuvé ; export/import, secours et préférences intégrés ; test sur appareil à confirmer | Propriétaire |
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
-| 3 | Tests et contrôles automatiques | Contrôles du commit 2018f71 réussis ; contrôles du sanctuaire à confirmer | ChatGPT |
+| 3 | Tests et contrôles automatiques | Contrôles du commit 1f262bb réussis ; contrôles collection et fiches à confirmer | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
 | 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire, douze héros, douze équipements et sept paysages intégrés ; quatre donjons remplacés par des paysages 768 × 512 px sans cartouche ; trois colosses de raid HD intégrés ; cinq familles ordinaires HD intégrées ; trois boss de campagne HD intégrés ; effets de combat élémentaires et de raid intégrés ; audit technique final consigné dans docs/AUDIT-GRAPHIQUE.md ; nouveaux contrôles CI et validation visuelle sur appareils à confirmer. | ChatGPT |
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 30 nov. 2026 | Contrôles GitHub sanctuaire (1f262bb) | Réussis | Moteur, Chromium, tirage réel et déploiement DEV |
 | 30 nov. 2026 | Contrôles GitHub village recomposé (2018f71) | Réussis | Moteur, Chromium et déploiement DEV |
 | 30 nov. 2026 | Contrôles GitHub socle d’interface (c778b95) | Réussis | Moteur, Chromium et déploiement DEV |
 | 30 nov. 2026 | Contrôles GitHub audit renforcé (f7ee434) | Réussis | Moteur, 118 simulations, 7 résolutions Chromium, secours graphiques et 52 captures |
@@ -68,6 +69,7 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 30 nov. 2026 | ChatGPT | Refonte interfaces phase 4 : collection et fiches, portraits agrandis, fonds par rareté, puissance mise en évidence, sections de compétences et équipement ; contrôles et captures de fiche | Sources relues, sanctuaire validé | CI et rendu physique à confirmer |
 | 30 nov. 2026 | ChatGPT | Refonte interfaces phase 3 : sanctuaire, héros vedettes agrandis, commandes secondaires regroupées, résultats par rareté ; test de composition et tirage réel dans un contexte isolé | Sources relues, village précédent validé | CI et captures à confirmer ; rendu physique non vérifié |
 | 30 nov. 2026 | ChatGPT | Refonte des interfaces phase 2 : village recomposé, décor dégagé, raccourcis en bas, HUD raffiné et activités latérales en paysage PC ; contrôles de composition sur sept résolutions | Sources relues, socle précédent validé | Nouveaux contrôles Chromium et captures à confirmer ; rendu physique non vérifié |
 | 30 nov. 2026 | ChatGPT | Refonte des interfaces phase 1 : socle commun, double filet, boutons bronze et violet, fenêtres, bandeaux et navigation ; moteur et sauvegarde inchangés | Sources relues | CI et rendu à confirmer ; planche originale non disponible dans ce contexte |

@@ -113,6 +113,10 @@ try {
   assert.equal(portraits.filter(p=>p.locked).length,7,'Héros non découverts masqués');
   await page.locator('#collection-grid .hero-card-action').first().click();await page.locator('#hero-view').waitFor({state:'visible'});
   assert.equal(await page.locator('#hero-detail svg[data-hero-art]').count(),1,'Portrait dans la fiche');
+  await page.waitForFunction(()=>document.querySelector('#hero-detail svg[data-hero-art]')?.dataset.hdReady==='true');
+  const fiche=await page.locator('#hero-detail').evaluate(el=>({portrait:el.querySelector('svg[data-hero-art]').getBoundingClientRect().height,stats:el.querySelectorAll('.hero-stats>div').length,power:el.querySelector('.hero-stats>div:last-child small').textContent,equipment:el.querySelectorAll('.equipment-slot').length,skills:el.querySelectorAll('.hero-skills h4').length,overflow:el.scrollWidth>el.clientWidth+1,buttons:[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=43)}));
+  assert.ok(fiche.portrait>=150,'Portrait principal agrandi');assert.equal(fiche.stats,5);assert.equal(fiche.power,'Puissance');assert.equal(fiche.equipment,3);assert.equal(fiche.skills,2);assert.equal(fiche.overflow,false);assert.ok(fiche.buttons,'Commandes tactiles de la fiche');
+  await capture(page,viewport,'04b-fiche-heros');
   await page.locator('#hero-return').click();await page.locator('#collection-view').waitFor({state:'visible'});
   const collection=page.locator('#collection-view');
   assert.equal(await page.locator('#collection-progress').evaluate(el=>el.value),5,'Progression collection');
@@ -126,6 +130,10 @@ try {
   const columns=await page.locator('#collection-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
   assert.equal(columns,viewport.width>=1050?6:viewport.width>=700?4:3,'Grille adaptée');
   assert.ok(await collection.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Collection sans débordement horizontal');
+  const composition=await page.locator('#collection-grid').evaluate(el=>({cards:[...el.querySelectorAll('.hero-card')].map(c=>{const p=c.querySelector('svg[data-hero-art]');return {height:p.getBoundingClientRect().height,locked:c.classList.contains('locked-hero'),filter:getComputedStyle(p).filter};}),overflow:el.scrollWidth>el.clientWidth+1}));
+  assert.ok(composition.cards.every(c=>c.height>=70),'Portraits de collection agrandis');
+  assert.ok(composition.cards.filter(c=>c.locked).every(c=>c.filter.includes('brightness(0.18)')),'Silhouettes non découvertes préservées');
+  assert.equal(composition.overflow,false);
   await capture(page,viewport,'04-collection');
   await page.locator('#open-team').click();
   const team=page.locator('#team-view');await team.waitFor({state:'visible'});
