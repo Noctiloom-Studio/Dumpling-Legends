@@ -126,7 +126,7 @@ try {
   assert.ok(await campaignView.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const decoded=await page.evaluate(async()=>{for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){const img=new Image();img.src='assets/ui/adventure-'+area+'.svg';await img.decode();if(!img.naturalWidth)return false;}return true;});
   assert.ok(decoded,'Sept décors chargés');
-  const adventureSizes=[["lanterns",1536,338],["mist",1536,336],["celestial",1536,346],["forge",357,372],["jade",352,372],["moon",354,372],["treasure",356,372]];
+  const adventureSizes=[["lanterns",1536,338],["mist",1536,336],["celestial",1536,346],["forge",768,512],["jade",768,512],["moon",768,512],["treasure",768,512]];
   for(const [id,w,h] of adventureSizes){
     const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/ui/adventure-'+id+'-illustration.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
     assert.deepEqual(size,[w,h],'Dimensions du paysage '+id);
