@@ -26,7 +26,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | --- | --- | --- | --- |
 | 1 | DEV 17 : sauvegardes | Plan approuvé ; export/import, secours et préférences intégrés ; test sur appareil à confirmer | Propriétaire |
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
-| 3 | Tests et contrôles automatiques | Contrôles du commit d6a5e3d réussis ; contrôles d’audit renforcés à confirmer | ChatGPT |
+| 3 | Tests et contrôles automatiques | Contrôles du commit f7ee434 réussis ; contrôles du socle d’interface à confirmer | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
 | 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire, douze héros, douze équipements et sept paysages intégrés ; quatre donjons remplacés par des paysages 768 × 512 px sans cartouche ; trois colosses de raid HD intégrés ; cinq familles ordinaires HD intégrées ; trois boss de campagne HD intégrés ; effets de combat élémentaires et de raid intégrés ; audit technique final consigné dans docs/AUDIT-GRAPHIQUE.md ; nouveaux contrôles CI et validation visuelle sur appareils à confirmer. | ChatGPT |
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 30 nov. 2026 | Contrôles GitHub audit renforcé (f7ee434) | Réussis | Moteur, 118 simulations, 7 résolutions Chromium, secours graphiques et 52 captures |
 | 30 nov. 2026 | Contrôles GitHub effets de combat (d6a5e3d) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub boss de campagne HD (43a4c9a) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub ennemis ordinaires HD (d0ae0f6) | Réussis | Moteur et Chromium, déploiement terminé |
@@ -65,6 +66,7 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
+| 30 nov. 2026 | ChatGPT | Refonte des interfaces phase 1 : socle commun, double filet, boutons bronze et violet, fenêtres, bandeaux et navigation ; moteur et sauvegarde inchangés | Sources relues | CI et rendu à confirmer ; planche originale non disponible dans ce contexte |
 | 30 nov. 2026 | ChatGPT | Audit graphique final : inventaire de 50 WebP actifs (5 992 694 octets), 35 sprites ; contrôles alpha et budget, parcours au sous-chemin Pages, ressources HTTP et cinq secours SVG, captures Chromium archivées par CI | Tests et déploiement d6a5e3d réussis ; sources et inventaire relus ; rapport docs/AUDIT-GRAPHIQUE.md | Nouveau workflow, captures, rendu et performances sur appareils réels à confirmer ; aucun moteur ni sauvegarde modifié |
 | 30 nov. 2026 | ChatGPT | Effets visuels de combat : neuf signatures élémentaires pixelisées, attaques et compétences, soins, boucliers, trois techniques de raid, entrée en phase 2 et emblèmes de résultat ; effets de 360/180/90 ms, respect du mouvement réduit | Contrôles GitHub et Chromium réussis (d6a5e3d) | Rendu en jeu à confirmer ; le moteur ne transmet qu’un dernier impact chiffré par tour, aucun dégât multiple inventé |
 | 30 nov. 2026 | ChatGPT | Trois boss de campagne validés et détourés, WebP 512 × 512 (343 612 octets cumulés), raccordés aux identifiants boss10, boss20 et boss30 ; secours SVG conservé | Contrôles GitHub et Chromium réussis (43a4c9a) | Rendu en jeu à confirmer ; aucun changement moteur ou sauvegarde |

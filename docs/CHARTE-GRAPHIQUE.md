@@ -35,3 +35,7 @@ Le défilement vertical reste autorisé pour les listes et les commandes qui ne 
 4. Audit technique consigné dans [AUDIT-GRAPHIQUE.md](AUDIT-GRAPHIQUE.md). Inventaire de 50 WebP actifs (5 992 694 octets) ; contrôles alpha, budget, secours et sous-chemin Pages ajoutés. Captures Chromium archivées par le workflow ; nouveau résultat CI, lecture des captures et validation propriétaire sur appareils réels restantes.
 
 Les nouveaux assets doivent conserver les identifiants, les proportions et les emplacements des visuels existants. Leur intégration ne doit modifier ni les statistiques ni les sauvegardes. Aucun envoi sur main sans ordre du propriétaire.
+
+## Refonte des interfaces — socle commun
+
+`interface-dl.css` est chargé après les styles existants. Cadres à double filet, angles géométriques des dialogues, actions principales bronze et or, actions secondaires violettes, bandeaux et navigation harmonisés. Proportions, illustrations, raretés, moteur et sauvegarde conservés. Le titre principal reste inchangé. Première proposition à valider avant recomposition écran par écran ; la planche originale n’a pas été retrouvée dans le contexte de travail.

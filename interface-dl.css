@@ -1,0 +1,46 @@
+/* Socle de finition : ne change ni les dispositions ni le moteur. */
+#game{
+ --dl-or:#e5ba75;--dl-bronze:#ba8b55;--dl-ivoire:#fff0c7;
+ --dl-panel:linear-gradient(180deg,#3b294d,#281b39 44%,#1d142c);
+ --dl-secondaire:linear-gradient(180deg,#503761,#38264b 48%,#271a37);
+ --dl-primaire:linear-gradient(180deg,#a87545,#805039 48%,#59313e);
+ --dl-cadre:inset 0 0 0 2px #1c1329,inset 0 0 0 3px #a37c4e65,0 3px 6px #10091966;
+ --dl-angle:linear-gradient(#e7bd7a,#e7bd7a);
+}
+#game .gacha-header,#game .village-v7 .hud{
+ background:linear-gradient(#422d53,#291c3a 55%,#1c142b);
+ border-bottom-color:var(--dl-or);
+ box-shadow:inset 0 -3px #160e24,inset 0 -4px #a781514f,0 3px 8px #10091977;
+}
+#game .gacha-header h2,#game .village-heading h2{color:var(--dl-ivoire);text-shadow:0 2px 0 #140e22;letter-spacing:.025em}
+#game :is(.gacha-view,.campaign-content,.battle-content) button.primary,#game dialog button.primary{
+ color:var(--dl-ivoire);background:var(--dl-primaire);border-color:#f1ce85;border-radius:4px;
+ box-shadow:inset 0 0 0 2px #583341,inset 0 0 0 3px #d4a46799,0 3px 0 #140b20;text-shadow:0 1px 2px #41202d;
+}
+#game :is(.gacha-view,.campaign-content,.battle-content) button.secondary:not([aria-pressed]),#game dialog button.secondary,#game .gacha-header .gacha-back,#game .village-v7 .shortcuts button,#game .village-v7 .hud .icon-btn{
+ background:var(--dl-secondaire);border-color:var(--dl-bronze);border-radius:4px;box-shadow:var(--dl-cadre);
+}
+#game :is(.gacha-view,.campaign-content,.battle-content,dialog) button:focus-visible{outline:2px solid var(--dl-ivoire);outline-offset:1px}
+#game :is(.invocation-controls,.collection-heading,.hero-toolbar,.team-heading,.team-formation,.team-reserve,.inventory-heading,.equipment-toolbar,.campaign-detail,.mission-card,.mission-gift,.hero-equipment,.hero-skills,.hero-actions,#manual-controls){
+ background:var(--dl-panel);border-color:var(--dl-bronze);box-shadow:var(--dl-cadre);
+}
+#game :is(.hero-card,.equipment-card,.forge-card,.raid-card,.dungeon-card,.adventure-banner){
+ box-shadow:inset 0 0 0 2px #20132d,inset 0 0 0 3px #e4ba7555,0 3px 6px #10091966;
+}
+#game :is(.raid-card,.dungeon-card)[aria-pressed=true]{box-shadow:inset 0 0 0 2px #20132d,inset 0 0 0 3px #ffdc93,0 0 8px #d6ad7044}
+#game .village-v7 .tile{border-color:var(--dl-or);box-shadow:var(--dl-cadre)}
+#game :is(.gacha-view,.campaign-content,.battle-content) select,#game dialog :is(select,input:not([type=checkbox])){color:var(--dl-ivoire);background-color:#1a1128;border-color:var(--dl-bronze);border-radius:4px}
+/* Angles dessinés dans le fond : aucune couche interceptant les commandes. */
+#game dialog{
+ border:1px solid var(--dl-or);border-radius:5px;
+ background:
+ var(--dl-angle) 5px 5px/12px 1px no-repeat,var(--dl-angle) 5px 5px/1px 12px no-repeat,
+ var(--dl-angle) right 5px top 5px/12px 1px no-repeat,var(--dl-angle) right 5px top 5px/1px 12px no-repeat,
+ var(--dl-angle) left 5px bottom 5px/12px 1px no-repeat,var(--dl-angle) left 5px bottom 5px/1px 12px no-repeat,
+ var(--dl-angle) right 5px bottom 5px/12px 1px no-repeat,var(--dl-angle) right 5px bottom 5px/1px 12px no-repeat,
+ var(--dl-panel);
+ box-shadow:inset 0 0 0 3px #20132d,inset 0 0 0 4px #a7815177,0 12px 48px #10091bcc;
+}
+#game dialog h2{text-align:center;color:var(--dl-ivoire);padding-bottom:10px;border-bottom:1px solid #b98c555e;text-shadow:0 2px 0 #140e22}
+#game #global-nav{background:linear-gradient(#39274b,#241831 48%,#160e24);border-top-color:var(--dl-or);box-shadow:inset 0 2px #1c1329,inset 0 3px #b58b5555,0 -4px 12px #10091988}
+#game #global-nav .nav-btn[aria-current=page]{color:#ffe7b0;border-color:var(--dl-or);background:linear-gradient(#674a73,#382447);box-shadow:var(--dl-cadre)}
