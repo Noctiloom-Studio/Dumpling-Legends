@@ -23,5 +23,15 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Tester sur Chromium
         run: |
-          python3 -m http.server 8000 > /tmp/dumpling-http.log 2>&1 &
-          node tests/browser.mjs
+          mkdir -p "$RUNNER_TEMP/dumpling-audit"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/dumpling-audit/Dumpling-Legends"
+          python3 -m http.server 8000 --directory "$RUNNER_TEMP/dumpling-audit" > /tmp/dumpling-http.log 2>&1 &
+          DUMPLING_TEST_URL=http://127.0.0.1:8000/Dumpling-Legends/ DUMPLING_CAPTURES="$RUNNER_TEMP/dumpling-captures" node tests/browser.mjs
+      - name: Conserver les captures graphiques
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-graphique-chromium
+          path: ${{ runner.temp }}/dumpling-captures/
+          if-no-files-found: warn
+          retention-days: 14

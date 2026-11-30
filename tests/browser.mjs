@@ -1,13 +1,23 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const baseURL=process.env.DUMPLING_TEST_URL||'http://127.0.0.1:8000/';
+const captureDir=process.env.DUMPLING_CAPTURES;
+if(captureDir)fs.mkdirSync(captureDir,{recursive:true});
+async function capture(page,viewport,name){
+ if(!captureDir)return;
+ await page.screenshot({path:captureDir+'/'+viewport.width+'x'+viewport.height+'-'+name+'.png',animations:'disabled'});
+}
 const browser=await chromium.launch({headless:true});
 try {
  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
   const context=await browser.newContext({viewport});
   await context.addInitScript(()=>{if(!localStorage.getItem('dumpling-legends.profile.v1'))localStorage.setItem('dumpling-legends.profile.v1',JSON.stringify({name:'Test',coins:10000,gems:300,owned:{bao:1,miso:1,nori:1,suki:1,yuzu:1},team:['bao','miso','nori','suki','yuzu']}));});
-  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:8000/');
+  const page=await context.newPage();const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});await page.goto(baseURL);
   await page.locator('#title-screen [data-dialog="settings"]').click();await page.locator('#setting-mode').selectOption('manual');await page.locator('#setting-speed').selectOption('4');await page.locator('#setting-fullscreen').uncheck();await page.locator('#setting-motion').check();await page.locator('#settings-close').click();
+  await capture(page,viewport,'01-titre');
   await page.locator('#play').click();await page.locator('#village-screen').waitFor({state:'visible'});
+  await capture(page,viewport,'02-village');
   const village=page.locator('#village-screen');
   const layout=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
   assert.equal(layout.length,12,'Toutes les commandes du village');
@@ -46,6 +56,7 @@ try {
   assert.match(await summon.locator('.banner').evaluate(el=>getComputedStyle(el).backgroundImage),/summon-sanctuary-hd\.webp/);
   const sanctuarySize=await page.evaluate(async()=>{const image=new Image();image.src='assets/ui/summon-sanctuary-hd.webp';await image.decode();return [image.naturalWidth,image.naturalHeight];});
   assert.deepEqual(sanctuarySize,[1448,1086],'Dimensions du sanctuaire HD');
+  await page.waitForFunction(()=>[...document.querySelectorAll('#banner-heroes svg[data-hero-art]')].every(el=>el.dataset.hdReady==='true'));await capture(page,viewport,'03-invocation');
   for(const id of ['rates-button','summon-one','summon-ten','daily-claim','open-collection']){
     const within=await page.locator('#'+id).evaluate(el=>{const r=el.getBoundingClientRect(),v=el.closest('#summon-view').getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=v.left-1&&r.right<=v.right+1&&r.top>=v.top-1&&r.bottom<=v.bottom+1;});
     assert.ok(within,'Commande invocation visible : '+id);
@@ -84,11 +95,13 @@ try {
   const columns=await page.locator('#collection-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
   assert.equal(columns,viewport.width>=1050?6:viewport.width>=700?4:3,'Grille adaptée');
   assert.ok(await collection.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Collection sans débordement horizontal');
+  await capture(page,viewport,'04-collection');
   await page.locator('#open-team').click();
   const team=page.locator('#team-view');await team.waitFor({state:'visible'});
   assert.equal(await team.locator('.team-slot').count(),5,'Cinq positions');
   assert.equal(await team.locator('.team-slot svg[data-hero-art]').count(),5);
   assert.ok(await team.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Équipe sans débordement horizontal');
+  await capture(page,viewport,'05-equipe');
   const first=await team.locator('.team-slot svg[data-hero-art]').first().getAttribute('data-hero-art');
   await team.locator('.team-slot').first().getByRole('button',{name:/Descendre/}).click();
   assert.equal(await team.locator('.team-slot svg[data-hero-art]').nth(1).getAttribute('data-hero-art'),first,'Réorganisation');
@@ -108,6 +121,7 @@ try {
     assert.equal(await dungeon.locator('.campaign-stage').count(),5);
   }
   assert.ok(await dungeon.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await capture(page,viewport,'06-donjon');
   await page.locator('#dungeon-back').click();await village.waitFor({state:'visible'});
   await page.locator('[data-dialog="raid"]').click();
   const raid=page.locator('#raid-screen');await raid.waitFor({state:'visible'});
@@ -134,6 +148,7 @@ try {
     assert.equal(await raid.locator('.raid-card[aria-pressed="true"]').getAttribute('data-area'),id);
     assert.equal(await raid.locator('.campaign-stage').count(),3);
   }
+  await capture(page,viewport,'07-raid');
   await page.locator('#raid-back').click();await village.waitFor({state:'visible'});
   await page.locator('[data-dialog="campaign"]').click();
   const campaignView=page.locator('#campaign-screen');await campaignView.waitFor({state:'visible'});
@@ -141,6 +156,7 @@ try {
   assert.match(await campaignView.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
   assert.equal(await campaignView.locator('#campaign-levels .campaign-stage').count(),10);
   assert.ok(await campaignView.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await capture(page,viewport,'08-campagne');
   const decoded=await page.evaluate(async()=>{for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){const img=new Image();img.src='assets/ui/adventure-'+area+'.svg';await img.decode();if(!img.naturalWidth)return false;}return true;});
   assert.ok(decoded,'Sept décors chargés');
   const adventureSizes=[["lanterns",1536,338],["mist",1536,336],["celestial",1536,346],["forge",768,512],["jade",768,512],["moon",768,512],["treasure",768,512]];
@@ -182,6 +198,7 @@ try {
     assert.deepEqual(size,[512,512],'Dimensions HD de '+id);
   }
   assert.ok(await page.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène sans débordement horizontal');
+  await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();
   await page.locator('.battle-effect.is-visible').waitFor({state:'attached'});
@@ -207,9 +224,11 @@ try {
   if(!fxCheck.systemReduced)assert.match(fxCheck.normal,/^fx-(pixel-burst|ward|restore)$/,'Animation normale disponible');
   assert.equal(fxCheck.duration,'90ms','Effet synchronisé avec la vitesse ×4');
   assert.ok(fxCheck.stable,'Un seul effet par tour, y compris après un nouveau rendu');
+  await capture(page,viewport,'10-impact');
   await page.locator('#battle-auto').click();await page.locator('#battle-result').waitFor({state:'visible',timeout:30000});assert.equal(await page.locator('#battle-result-title').textContent(),'Victoire !');assert.equal(await page.locator('#battle-result').getAttribute('data-outcome'),'victory');assert.equal(await page.locator('#battle-result .result-emblem').textContent(),'✦');
   await assertNav('home');
-  await page.locator('#battle-village').click();await page.locator('#campaign-back').click();await page.locator('[data-dialog="inventory"]').click();const inventory=page.locator('#inventory-view');
+  await page.locator('#battle-village').click();
+  await capture(page,viewport,'11-victoire');await page.locator('#campaign-back').click();await page.locator('[data-dialog="inventory"]').click();const inventory=page.locator('#inventory-view');
   await inventory.waitFor({state:'visible'});
   assert.ok(await inventory.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Inventaire sans débordement horizontal');
   assert.ok(await page.locator('#inventory-grid svg[data-equipment-art]').count()>=3,'Icônes des objets possédés');
@@ -220,6 +239,7 @@ try {
   }
   await page.waitForFunction(()=>{const icons=[...document.querySelectorAll('#inventory-grid svg[data-equipment-art]')];return icons.length>=3&&icons.every(el=>el.getAttribute('data-equipment-hd-ready')==='true'&&el.querySelector('[data-art-fallback]').getAttribute('visibility')==='hidden');});
   assert.equal(await page.locator('#inventory-grid svg[data-equipment-hd-ready="true"]').count(),await page.locator('#inventory-grid svg[data-equipment-art]').count(),'Icônes HD de l’inventaire');
+  await capture(page,viewport,'12-inventaire');
   await page.locator('#inventory-filter').selectOption('weapon');
   assert.equal(await page.locator('#inventory-grid .equipment-card').count(),await page.locator('#inventory-grid .equipment-badge').filter({hasText:'Arme'}).count(),'Filtre armes');
   await page.locator('#inventory-filter').selectOption('all');
@@ -231,6 +251,7 @@ try {
   assert.equal(await page.locator('#forge-list svg[data-equipment-art]').count(),forgeCards);
   await page.waitForFunction(()=>{const icons=[...document.querySelectorAll('#forge-list svg[data-equipment-art]')];return icons.length>=3&&icons.every(el=>el.getAttribute('data-equipment-hd-ready')==='true');});
   assert.equal(await page.locator('#forge-list svg[data-equipment-hd-ready="true"]').count(),forgeCards,'Icônes HD de la forge');
+  await capture(page,viewport,'13-forge');
   assert.equal(await page.locator('#forge-list .forge-level span').count(),forgeCards*5);
   await page.locator('#forge-list button:not(:disabled)').first().click();await page.locator('#forge-status').getByText('Modification enregistrée.').waitFor();await page.locator('#gacha-back').click();await page.locator('[data-dialog="quests"]').click();await page.locator('#missions-daily').click();assert.equal(await page.locator('#missions-daily').isDisabled(),true);
   await nav.locator('[data-dialog="menu"]').click();await page.locator('#back-title').click();await nav.waitFor({state:'hidden'});
@@ -239,15 +260,15 @@ try {
   await page.locator('#save-file').setInputFiles({name:'invalide.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#save-preview').getByText(/invalides/).waitFor();assert.equal(await page.locator('#save-import').isDisabled(),true);
   await page.locator('#save-file').setInputFiles({name:'progression.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...original,name:'Import test'}))});await page.locator('#save-preview').getByText(/Sauvegarde valide/).waitFor();page.once('dialog',d=>d.dismiss());await page.locator('#save-import').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),original.name);
   page.once('dialog',d=>d.accept());await page.locator('#save-import').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),'Import test');page.once('dialog',d=>d.accept());await page.locator('#save-restore').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),original.name);
-  assert.deepEqual(errors,[],'Exceptions JavaScript');await context.close();console.log('Parcours Chromium',viewport,'OK');
+  assert.deepEqual(errors,[],'Exceptions JavaScript');assert.deepEqual(failed,[],'Ressources HTTP manquantes');await context.close();console.log('Parcours Chromium',viewport,'OK');
  }
  // Contrôles de navigation aux formats extrêmes, sans simuler de progression.
  for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1920,height:1080}]){
   const context=await browser.newContext({viewport});
   const page=await context.newPage();const errors=[];const failed=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith('http://127.0.0.1:8000/'))failed.push(r.url());});
-  await page.goto('http://127.0.0.1:8000/');
+  page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});
+  await page.goto(baseURL);
   await page.locator('#title-screen [data-dialog="settings"]').click();
   await page.locator('#setting-fullscreen').uncheck();
   await page.locator('#settings-close').click();
@@ -278,4 +299,34 @@ try {
   assert.deepEqual(failed,[],'Ressources HTTP manquantes');
   await context.close();console.log('Navigation responsive',viewport,'OK');
  }
+ // Audit des secours, dans un contexte vierge sans modification de progression.
+ const fallbackContext=await browser.newContext({viewport:{width:390,height:844}});
+ const fallbackPage=await fallbackContext.newPage();
+ const blocked=[];
+ await fallbackPage.route(/\/assets\/(?:heroes\/bao|equipment\/bamboo-blade|raids\/oni|enemies\/bandit|enemies\/boss10)\.webp$/,route=>{blocked.push(route.request().url());return route.abort();});
+ await fallbackPage.goto(baseURL);
+ const fallbackResult=await fallbackPage.evaluate(async()=>{
+  const bt=createBattleEngine(),cs=createCampaign(bt,createSummonEngine().normalize);
+  const items=[
+   [sprite(createSummonEngine().heroes.find(h=>h.id==='bao')),'data-hd-ready'],
+   [createEquipmentIcon(equipmentCatalog().find(i=>i.id==='bamboo-blade')),'data-equipment-hd-ready'],
+   [sprite(raidDefinitions()[0]),'data-raid-hd-ready'],
+   [sprite(bt.enemies[0]),'data-enemy-hd-ready'],
+   [sprite(cs.enemies(10)[0]),'data-enemy-hd-ready']
+  ];
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden';document.body.append(box);
+  try{
+   return await Promise.all(items.map(([svg,attr])=>new Promise((resolve,reject)=>{
+    const image=svg.querySelector('image');
+    if(!image){reject(Error('Image HD absente'));return;}
+    const done=()=>resolve([svg.getAttribute(attr),svg.querySelector('[data-art-fallback]')?.getAttribute('visibility')!=='hidden',!svg.querySelector('image')]);
+    image.addEventListener('error',done,{once:true});image.addEventListener('load',done,{once:true});box.append(svg);
+    if(svg.hasAttribute(attr))done();
+   })));
+  }finally{box.remove();}
+ });
+ assert.deepEqual(fallbackResult,Array.from({length:5},()=>['false',true,true]),'Cinq familles de secours SVG réellement actives');
+ assert.equal(new Set(blocked).size,5,'Cinq ressources HD volontairement indisponibles');
+ await fallbackContext.close();
+ console.log('Secours graphiques OK');
 } finally {await browser.close();}
