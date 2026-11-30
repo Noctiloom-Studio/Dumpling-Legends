@@ -104,6 +104,7 @@ try {
     await dungeon.locator('.dungeon-card[data-area="'+area+'"]').click();
     assert.equal(await dungeon.getAttribute('data-area'),area);
     assert.match(await dungeon.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp('adventure-'+area+'\\.svg'));
+    assert.match(await dungeon.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp('adventure-'+area+'-illustration\\.webp'));
     assert.equal(await dungeon.locator('.campaign-stage').count(),5);
   }
   assert.ok(await dungeon.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -125,10 +126,17 @@ try {
   assert.ok(await campaignView.locator('.campaign-content').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   const decoded=await page.evaluate(async()=>{for(const area of ['lanterns','mist','celestial','forge','jade','moon','treasure']){const img=new Image();img.src='assets/ui/adventure-'+area+'.svg';await img.decode();if(!img.naturalWidth)return false;}return true;});
   assert.ok(decoded,'Sept décors chargés');
+  const adventureSizes=[["lanterns",1536,338],["mist",1536,336],["celestial",1536,346],["forge",357,372],["jade",352,372],["moon",354,372],["treasure",356,372]];
+  for(const [id,w,h] of adventureSizes){
+    const size=await page.evaluate(async id=>{const img=new Image();img.src='assets/ui/adventure-'+id+'-illustration.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},id);
+    assert.deepEqual(size,[w,h],'Dimensions du paysage '+id);
+  }
+  assert.match(await campaignView.locator('.adventure-banner').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns-illustration\.webp/);
   await page.locator('#campaign-enter').click();assert.equal(await page.locator('#battle-mode').inputValue(),'manual');assert.equal(await page.locator('#battle-screen').getAttribute('data-area'),'lanterns');
   assert.match(await page.locator('.battle-brief').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
   await page.locator('#battle-start').click();
   assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns\.svg/);
+  assert.match(await page.locator('.battle-arena').evaluate(el=>getComputedStyle(el).backgroundImage),/adventure-lanterns-illustration\.webp/);
   assert.equal(await page.locator('#battle-allies .battle-unit').count(),5);
   assert.ok(await page.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène sans débordement horizontal');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');

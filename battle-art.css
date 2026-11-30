@@ -6,7 +6,7 @@
 #battle-setup h3,#battle-setup p{margin:0}
 #battle-setup .battle-brief{
  min-height:150px;display:flex;flex-direction:column;justify-content:end;gap:6px;padding:12px;
- background:linear-gradient(180deg,#20142b11,#1d132bd9),var(--adventure-art) center/cover no-repeat;
+ background:linear-gradient(180deg,#20142b11,#1d132bd9),var(--adventure-illustration,var(--adventure-art)) center/cover no-repeat,var(--adventure-art) center/cover no-repeat;
  border:1px solid #c69b65;border-radius:5px;box-shadow:inset 0 0 0 3px #24162e
 }
 .battle-brief h3{font-size:clamp(1.25rem,5vw,1.8rem);text-shadow:0 2px 3px #10091b}
@@ -19,7 +19,7 @@
 .battle-arena{
  position:relative;isolation:isolate;display:grid;gap:6px;padding:9px 5px;
  border:1px solid #c69b65;border-radius:5px;box-shadow:inset 0 0 0 3px #24162e;
- background:linear-gradient(180deg,#171125a6,#171125bb 46%,#1711258c 57%,#171125dc),var(--adventure-art) center/cover no-repeat;
+ background:linear-gradient(180deg,#171125a6,#171125bb 46%,#1711258c 57%,#171125dc),var(--adventure-illustration,var(--adventure-art)) center/cover no-repeat,var(--adventure-art) center/cover no-repeat;
 }
 .battle-arena h3{font-size:.92rem;margin:0 3px;color:#ffe1a0;text-shadow:0 1px 3px #10091b}
 .battle-arena .battle-row{display:flex;justify-content:center;align-items:stretch;gap:4px}
