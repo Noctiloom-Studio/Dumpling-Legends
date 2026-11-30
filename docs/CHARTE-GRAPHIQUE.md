@@ -30,7 +30,7 @@ Le défilement vertical reste autorisé pour les listes et les commandes qui ne 
 ## Phase artistique restante
 
 1. Village dédié : première illustration HD intégrée (`assets/ui/village-hd.webp`, 1672 × 941, 445 250 octets). Trois tuiles HD intégrées (`assets/ui/village-{campaign,dungeons,raids}-hd.webp`), 1536 px de large. Sanctuaire d’invocation HD intégré (`assets/ui/summon-sanctuary-hd.webp`, 1448 × 1086, 423 266 octets). Validation visuelle restante.
-2. Douze portraits et sprites HD cohérents, douze équipements, adversaires et colosses.
+2. Dix sprites HD intégrés (`assets/heroes/`, WebP transparents 512 × 512), secours SVG conservé. Restent Akari et Tsuki, les douze équipements, adversaires et colosses. Les illustrations approuvées peuvent différer des accessoires ou rôles d’origine ; les données du moteur ne sont pas modifiées.
 3. Sept paysages et variantes d’arènes, effets et emblèmes.
 4. Captures comparatives sur appareils réels, validation propriétaire et contrôle de poids des fichiers.
 

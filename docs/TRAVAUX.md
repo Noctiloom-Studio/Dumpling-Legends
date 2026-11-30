@@ -28,7 +28,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 2 | Profil local du bouton « Compte » | Remplacer par le module commun `noctiloom-profil.js` (T-046) ; accord du propriétaire requis car cela touche la sauvegarde | ChatGPT / Claude |
 | 3 | Tests et contrôles automatiques | Contrôles du commit d169764 réussis ; nouveaux contrôles sauvegarde à vérifier | ChatGPT |
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
-| 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles du village et sanctuaire d’invocation intégrés ; héros et autres illustrations à produire, validation visuelle sur appareils à confirmer. | ChatGPT |
+| 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire et dix héros intégrés ; Akari et Tsuki ainsi que les autres illustrations à produire, validation visuelle sur appareils à confirmer. | ChatGPT |
 
 ## Tests
 
@@ -36,6 +36,7 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 
 | Date | Commande ou contrôle | Résultat | Remarque |
 | --- | --- | --- | --- |
+| 30 nov. 2026 | Contrôles GitHub sanctuaire HD (5678f65) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub tuiles HD (0f90c69) | Réussis | Moteur et Chromium, déploiement terminé |
 | 30 nov. 2026 | Contrôles GitHub décor HD du village (94c581f) | Réussis | Moteur et Chromium, déploiement terminé |
 | 29 nov. 2026 | Contrôles GitHub navigation permanente (3adbdb9) | Réussis | Moteur et Chromium, sept résolutions, déploiement terminé |
@@ -55,7 +56,8 @@ Une ligne par travail terminé, la plus récente en haut.
 
 | Date | Qui | Travail | Vérifié | Non vérifié |
 | --- | --- | --- | --- | --- |
-| 30 nov. 2026 | ChatGPT | Phase HD : sanctuaire du Serment des lanternes, WebP 1448 × 1086, 423 266 octets ; ancien SVG en secours ; interface et tirages inchangés | Empreinte Git identique, contrôle de décodage et dimensions ajouté | CI et validation visuelle à confirmer |
+| 30 nov. 2026 | ChatGPT | Phase HD : dix sprites détourés approuvés, WebP 512 × 512 (968 740 octets cumulés), affichage commun et secours SVG ; Akari et Tsuki provisoires | Empreintes Git identiques ; planche de découpe relue ; contrôles de décodage et dimensions ajoutés | CI, rendu réel et cohérence visuelle des accessoires à confirmer ; aucun rôle ni statistique modifié |
+| 30 nov. 2026 | ChatGPT | Phase HD : sanctuaire du Serment des lanternes, WebP 1448 × 1086, 423 266 octets ; ancien SVG en secours ; interface et tirages inchangés | Contrôles GitHub et Chromium réussis (5678f65) | Validation visuelle à confirmer |
 | 30 nov. 2026 | ChatGPT | Phase HD : trois illustrations originales des activités, WebP 1536 px de large, 509 816 octets cumulés ; SVG conservés en secours | Contrôles GitHub et Chromium réussis (0f90c69) | Rendu visuel et validation propriétaire à confirmer |
 | 29 nov. 2026 | ChatGPT | Phase HD : illustration originale du village, WebP 1672 × 941, 445 250 octets, fond titre conservé en secours | Contrôles GitHub et Chromium réussis (94c581f) | Rendu visuel et validation propriétaire à confirmer |
 | 29 nov. 2026 | ChatGPT | Navigation principale permanente sur tous les écrans de jeu, hors titre ; confirmation d’abandon et protection des résultats non enregistrés ; audit des transitions | Contrôles GitHub et Chromium réussis (3adbdb9) | Validation visuelle sur appareils à confirmer |

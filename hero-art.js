@@ -158,6 +158,39 @@ const DUMPLING_ART=Object.freeze({
     "face": "M25 42H33V46H25ZM44 42H52V46H44Z"
   }
 });
+// Le format SVG extérieur conserve les dimensions et les comportements des interfaces.
+const DUMPLING_HD=Object.freeze({
+  "bao": "assets/heroes/bao.webp",
+  "miso": "assets/heroes/miso.webp",
+  "nori": "assets/heroes/nori.webp",
+  "suki": "assets/heroes/suki.webp",
+  "yuzu": "assets/heroes/yuzu.webp",
+  "mochi": "assets/heroes/mochi.webp",
+  "sakura": "assets/heroes/sakura.webp",
+  "raijin": "assets/heroes/raijin.webp",
+  "kumo": "assets/heroes/kumo.webp",
+  "haku": "assets/heroes/haku.webp"
+});
+function attachDumplingHD(svg,hero){
+  const src=Object.prototype.hasOwnProperty.call(DUMPLING_HD,hero.id)?DUMPLING_HD[hero.id]:null;
+  if(!src)return;
+  const ns=svg.namespaceURI, fallback=document.createElementNS(ns,'g');
+  fallback.setAttribute('data-art-fallback','');
+  while(svg.firstChild)fallback.append(svg.firstChild);
+  svg.append(fallback);
+  const image=document.createElementNS(ns,'image');
+  image.setAttribute('width','76');image.setAttribute('height','76');
+  image.setAttribute('preserveAspectRatio','xMidYMid meet');
+  image.setAttribute('visibility','hidden');
+  image.addEventListener('load',()=>{
+    fallback.setAttribute('visibility','hidden');
+    image.removeAttribute('visibility');
+    svg.setAttribute('data-hd-ready','true');
+  },{once:true});
+  image.addEventListener('error',()=>{image.remove();svg.setAttribute('data-hd-ready','false');},{once:true});
+  svg.append(image);
+  image.setAttribute('href',src);
+}
 function createDumplingPortrait(hero){
   const d=Object.prototype.hasOwnProperty.call(DUMPLING_ART,hero.id)?DUMPLING_ART[hero.id]:null;
   if(!d)return null;
@@ -186,5 +219,6 @@ function createDumplingPortrait(hero){
   if(hero.rarity==='SSR'){
     path('M5 15H7V12H9V15H12V17H9V20H7V17H5ZM62 5H64V2H66V5H69V7H66V10H64V7H62Z',d.light);
   }
+  attachDumplingHD(svg,hero);
   return svg;
 }
