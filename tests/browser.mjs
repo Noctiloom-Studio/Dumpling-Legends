@@ -8,6 +8,20 @@ async function capture(page,viewport,name){
  if(!captureDir)return;
  await page.screenshot({path:captureDir+'/'+viewport.width+'x'+viewport.height+'-'+name+'.png',animations:'disabled'});
 }
+async function assertVillageComposition(village,viewport){
+ const result=await village.evaluate(el=>{
+  const world=el.querySelector('.village-world'),heading=world.querySelector('.village-heading'),dock=world.querySelector('.shortcuts'),activities=el.querySelector('.activities');
+  const w=world.getBoundingClientRect(),h=heading.getBoundingClientRect(),d=dock.getBoundingClientRect(),a=activities.getBoundingClientRect();
+  const buttons=[...el.querySelectorAll('.hud button,.shortcuts button,.activities .tile')];
+  return {title:heading.querySelector('h2').textContent,clearSpace:d.top-h.bottom, dockAtBottom:w.bottom-d.bottom, separated:w.bottom<=a.top+1||w.right<=a.left+1, clipped:buttons.filter(b=>{const r=b.getBoundingClientRect(),p=b.closest('.hud,.shortcuts,.activities').getBoundingClientRect();return r.width<=0||r.height<43||r.left<p.left-1||r.right>p.right+1||r.top<p.top-1||r.bottom>p.bottom+1;}).map(b=>b.textContent.trim()),horizontal:el.scrollWidth>el.clientWidth+1};
+ });
+ assert.equal(result.title,'Le village des lanternes');
+ assert.ok(result.clearSpace>=20,'Décor dégagé : '+JSON.stringify(viewport));
+ assert.ok(result.dockAtBottom>=0&&result.dockAtBottom<=20,'Raccourcis au pied du décor');
+ assert.ok(result.separated,'Activités séparées du décor');
+ assert.deepEqual(result.clipped,[],'Commandes non rognées');
+ assert.equal(result.horizontal,false,'Village sans débordement horizontal');
+}
 const browser=await chromium.launch({headless:true});
 try {
  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
@@ -19,6 +33,7 @@ try {
   await page.locator('#play').click();await page.locator('#village-screen').waitFor({state:'visible'});
   await capture(page,viewport,'02-village');
   const village=page.locator('#village-screen');
+  await assertVillageComposition(village,viewport);
   const layout=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
   assert.equal(layout.length,12,'Toutes les commandes du village');
   for(const [name,height] of [['campaign',339],['dungeons',338],['raids',343]]){
@@ -274,6 +289,7 @@ try {
   await page.locator('#settings-close').click();
   await page.locator('#play').click();
   const village=page.locator('#village-screen');await village.waitFor({state:'visible'});
+  await assertVillageComposition(village,viewport);
   const controls=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1;});});
   assert.equal(controls.length,12);assert.ok(controls.every(Boolean),'Village visible : '+JSON.stringify(viewport));
   for(const [entry,view,back,action] of [

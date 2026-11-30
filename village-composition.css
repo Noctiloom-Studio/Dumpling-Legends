@@ -1,0 +1,93 @@
+/* Village des lanternes : décor principal, commandes regroupées et accès aux aventures. */
+#game #village-screen{
+ background:#160f25;
+ --village-dock:linear-gradient(180deg,#342343f2,#1c132deF);
+}
+#game #village-screen .hud{
+ gap:7px;min-height:58px;
+ padding-block:max(6px,env(safe-area-inset-top)) 7px;
+}
+#game #village-screen .profile-button .v-icon{
+ width:42px;height:42px;padding:4px;
+ border:1px solid #e5ba75;
+ background:radial-gradient(ellipse at 50% 30%,#7d557d,#33203e 80%);
+ box-shadow:inset 0 0 0 2px #251831,0 2px 3px #100919;
+}
+#game #village-screen .profile strong{color:#fff0c7;font-family:Georgia,serif;font-size:.87rem}
+#game #village-screen .profile small{color:#e1cba9;font-size:.69rem}
+#game #village-screen .wallet{font-variant-numeric:tabular-nums;gap:3px}
+#game #village-screen .wallet>span{min-width:64px;justify-content:space-between;border-color:#a27c54;background:#171023;box-shadow:inset 0 1px 3px #0e0919}
+#game #village-screen .village-content{width:100%;max-width:1080px;margin:0 auto}
+#game #village-screen .village-world{
+ padding:10px 10px 9px;
+ background-image:linear-gradient(180deg,#170e29a0 0%,#170e2910 24%,transparent 68%,#170e2966 84%,#170e29bd 100%),url("assets/ui/village-hd.webp"),url("assets/ui/title-background.webp");
+ background-position:center,center 53%,center 53%;
+ background-size:cover,cover,cover;
+}
+#game #village-screen .village-heading{
+ width:min(100%,410px);padding:7px 8px 10px;flex:none;
+ background:linear-gradient(90deg,transparent,#21132fbf 20% 80%,transparent);
+ border:0;border-bottom:1px solid #d7ad7090;
+}
+#game #village-screen .village-heading h2{font-size:clamp(1.2rem,4.7vw,1.8rem);line-height:1.15;color:#ffe9b8;text-shadow:0 2px 1px #20112e,0 0 8px #170e29}
+#game #village-screen .village-heading>span{font-size:.67rem;letter-spacing:.07em;color:#ffedcd}
+#game #village-screen .shortcuts{
+ flex:none;margin-top:auto;width:min(100%,410px);max-width:410px;
+ padding:5px;gap:5px;border:1px solid #c99d66;border-radius:4px;
+ background:var(--village-dock);box-shadow:inset 0 0 0 2px #20142e,0 4px 10px #160e2377;
+}
+#game #village-screen .shortcuts button{
+ min-height:51px;min-width:0;gap:3px;padding:3px 1px;margin:0;
+ background:linear-gradient(#50345eea,#24172fe8);border-color:#9c7854;
+ font-size:clamp(.58rem,2.4vw,.73rem);line-height:1.15;
+}
+#game #village-screen .shortcuts .v-icon{width:25px;height:25px}
+#game #village-screen .shortcuts button span{max-width:100%;overflow-wrap:anywhere}
+#game #village-screen .activities{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;
+ padding:9px 10px 10px;
+ background:linear-gradient(#33213f,#1a1228);
+ border-top:1px solid #d7ad70;
+}
+#game #village-screen .tile{
+ position:relative;min-height:75px;padding:9px 10px;gap:8px;
+ background-image:linear-gradient(90deg,#20152be8 0%,#20152b95 38%,#20152b0d 83%),var(--tile-art);
+ background-position:center,center,center;
+ background-size:cover,cover,cover;
+ border-color:#c49a63;box-shadow:inset 0 0 0 2px #21142c,inset 0 0 0 3px #e5ba7555,0 2px 4px #100919;
+}
+#game #village-screen .tile[data-dialog=campaign]{grid-column:1/-1;min-height:91px}
+#game #village-screen .tile>span{font-size:clamp(.98rem,4vw,1.35rem);line-height:1.15;color:#fff0cc;text-shadow:0 2px 2px #140b20,0 0 5px #140b20}
+#game #village-screen .tile .v-icon{width:28px;height:28px;filter:drop-shadow(0 2px 1px #140b20)}
+#game #village-screen .tile small{font-size:.66rem;color:#fce5d2}
+#game #village-screen :is(.tile,.shortcuts button,.profile-button):focus-visible{outline:2px solid #fff0c7;outline-offset:-3px}
+@media(min-width:900px) and (orientation:landscape){
+ #game #village-screen .village-content{grid-template-columns:minmax(0,1fr) minmax(245px,31%);grid-template-rows:minmax(0,1fr)}
+ #game #village-screen .village-world{padding:16px;background-position:center,center 50%,center 50%}
+ #game #village-screen .activities{grid-template-columns:1fr;grid-template-rows:1.3fr 1fr 1fr;gap:10px;padding:12px;border-top:0;border-left:1px solid #d7ad70}
+ #game #village-screen .tile,#game #village-screen .tile[data-dialog=campaign]{grid-column:auto;min-height:0}
+ #game #village-screen .tile{align-items:flex-end;padding:13px 10px;background-image:linear-gradient(180deg,transparent 15%,#20152b25 40%,#20152be8 100%),var(--tile-art)}
+}
+@media(max-height:650px){
+ #game #village-screen .hud{min-height:54px;padding-block:max(4px,env(safe-area-inset-top)) 4px}
+ #game #village-screen .village-world{padding-block:5px 5px}
+ #game #village-screen .village-heading{padding:3px 6px 5px}
+ #game #village-screen .shortcuts{padding:3px;gap:4px}
+ #game #village-screen .shortcuts button{min-height:44px}
+ #game #village-screen .shortcuts .v-icon{width:21px;height:21px}
+ #game #village-screen .activities{padding:6px;gap:5px}
+ #game #village-screen .tile,#game #village-screen .tile[data-dialog=campaign]{min-height:53px;padding:5px 6px}
+}
+@media(max-width:350px){
+ #game #village-screen .hud{gap:3px;padding-inline:4px}
+ #game #village-screen .profile-button .v-icon{width:32px;height:32px}
+ #game #village-screen .profile strong{font-size:.75rem}
+ #game #village-screen .wallet>span{min-width:48px}
+ #game #village-screen .shortcuts{gap:3px;padding:3px}
+ #game #village-screen .tile .v-icon{width:22px;height:22px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #game #village-screen .village-content{grid-template-columns:minmax(0,1fr) minmax(200px,32%);grid-template-rows:minmax(0,1fr)}
+ #game #village-screen .activities{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;border-top:0;border-left:1px solid #d7ad70}
+ #game #village-screen .tile,#game #village-screen .tile[data-dialog=campaign]{min-height:44px;grid-column:auto;align-items:center}
+}

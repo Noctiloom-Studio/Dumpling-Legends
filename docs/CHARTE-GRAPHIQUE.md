@@ -39,3 +39,7 @@ Les nouveaux assets doivent conserver les identifiants, les proportions et les e
 ## Refonte des interfaces — socle commun
 
 `interface-dl.css` est chargé après les styles existants. Cadres à double filet, angles géométriques des dialogues, actions principales bronze et or, actions secondaires violettes, bandeaux et navigation harmonisés. Proportions, illustrations, raretés, moteur et sauvegarde conservés. Le titre principal reste inchangé. Première proposition à valider avant recomposition écran par écran ; la planche originale n’a pas été retrouvée dans le contexte de travail.
+
+### Village principal — composition
+
+`village-composition.css` dégage le paysage existant et rassemble les quatre raccourcis dans un dock au pied du décor. Le nom du lieu devient le titre unique. Campagne en vedette, donjons et raids en duo sur mobile ; activités latérales sur PC paysage à partir de 900 px et sur paysage compact. Le HUD, les identifiants, les actions et la navigation globale sont conservés. Les contrôles Chromium vérifient la place libre du décor, les limites des commandes, la séparation des zones et la présence du dock.
