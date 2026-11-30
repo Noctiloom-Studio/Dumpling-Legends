@@ -11,6 +11,12 @@ try {
   const village=page.locator('#village-screen');
   const layout=await village.evaluate(el=>{const frame=document.getElementById('game').getBoundingClientRect();return [...el.querySelectorAll('.activities .tile,.shortcuts button'),...document.querySelectorAll('#global-nav .nav-btn')].map(button=>{const rect=button.getBoundingClientRect();return {label:button.textContent,visible:rect.width>0&&rect.height>0&&rect.left>=frame.left-1&&rect.right<=frame.right+1&&rect.top>=frame.top-1&&rect.bottom<=frame.bottom+1};});});
   assert.equal(layout.length,12,'Toutes les commandes du village');
+  for(const [name,height] of [['campaign',339],['dungeons',338],['raids',343]]){
+    const tile=village.locator('.tile[data-dialog="'+(name==='raids'?'raid':name)+'"]');
+    assert.match(await tile.evaluate(el=>getComputedStyle(el).backgroundImage),new RegExp('village-'+name+'-hd\\.webp'));
+    const size=await page.evaluate(async name=>{const img=new Image();img.src='assets/ui/village-'+name+'-hd.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];},name);
+    assert.deepEqual(size,[1536,height],'Dimensions HD de '+name);
+  }
   assert.match(await village.locator('.village-world').evaluate(el=>getComputedStyle(el).backgroundImage),/village-hd\.webp/,'Décor HD du village');
   const villageArt=await page.evaluate(async()=>{const img=new Image();img.src='assets/ui/village-hd.webp';await img.decode();return [img.naturalWidth,img.naturalHeight];});
   assert.deepEqual(villageArt,[1672,941],'Dimensions originales du décor HD');

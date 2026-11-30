@@ -62,15 +62,15 @@
   border-color:#bc935f;border-radius:5px;
   background-image:linear-gradient(90deg,#20152be8 0%,#20152bca 42%,#20152b22 85%),var(--tile-art);
   background-size:cover;
-  background-position:center,right center;
+  background-position:center,right center,right center;
   box-shadow:inset 0 0 0 2px #24172f,0 2px 0 #100919;
 }
 .village-v7 .tile::after{
   content:"";position:absolute;inset:3px;pointer-events:none;border:1px solid #f7d8a22b;border-radius:2px;z-index:-1;
 }
-.village-v7 .tile[data-dialog="campaign"]{--tile-art:url("assets/ui/village-campaign.svg");grid-column:1/-1;min-height:80px;background-position:center,center 57%}
-.village-v7 .tile[data-dialog="dungeons"]{--tile-art:url("assets/ui/village-dungeons.svg")}
-.village-v7 .tile[data-dialog="raid"]{--tile-art:url("assets/ui/village-raids.svg")}
+.village-v7 .tile[data-dialog="campaign"]{--tile-art:url("assets/ui/village-campaign-hd.webp"),url("assets/ui/village-campaign.svg");grid-column:1/-1;min-height:80px;background-position:center,right center,right center}
+.village-v7 .tile[data-dialog="dungeons"]{--tile-art:url("assets/ui/village-dungeons-hd.webp"),url("assets/ui/village-dungeons.svg")}
+.village-v7 .tile[data-dialog="raid"]{--tile-art:url("assets/ui/village-raids-hd.webp"),url("assets/ui/village-raids.svg")}
 .village-v7 .tile>span{font-size:clamp(.95rem,3.8vw,1.15rem);text-shadow:0 1px 3px #10091b,0 2px 0 #10091b}
 .village-v7 .tile small{color:#f2dfd5;font-size:.66rem;line-height:1.25}
 .village-v7 .tile .v-icon{width:26px;height:26px}
