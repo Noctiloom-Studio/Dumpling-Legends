@@ -29,7 +29,7 @@ Le défilement vertical reste autorisé pour les listes et les commandes qui ne 
 
 ## Phase artistique restante
 
-1. Village dédié : première illustration HD intégrée (`assets/ui/village-hd.webp`, 1672 × 941, 445 250 octets). Trois tuiles HD intégrées (`assets/ui/village-{campaign,dungeons,raids}-hd.webp`), 1536 px de large. Restent le sanctuaire d’invocation et la validation visuelle.
+1. Village dédié : première illustration HD intégrée (`assets/ui/village-hd.webp`, 1672 × 941, 445 250 octets). Trois tuiles HD intégrées (`assets/ui/village-{campaign,dungeons,raids}-hd.webp`), 1536 px de large. Sanctuaire d’invocation HD intégré (`assets/ui/summon-sanctuary-hd.webp`, 1448 × 1086, 423 266 octets). Validation visuelle restante.
 2. Douze portraits et sprites HD cohérents, douze équipements, adversaires et colosses.
 3. Sept paysages et variantes d’arènes, effets et emblèmes.
 4. Captures comparatives sur appareils réels, validation propriétaire et contrôle de poids des fichiers.

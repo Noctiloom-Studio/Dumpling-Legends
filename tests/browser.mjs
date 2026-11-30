@@ -43,6 +43,9 @@ try {
   assert.match(await summon.locator('.banner').evaluate(el=>getComputedStyle(el).backgroundImage),/summon-sanctuary\.svg/);
   const loaded=await page.evaluate(async()=>{const image=new Image();image.src='assets/ui/summon-sanctuary.svg';await image.decode();return image.naturalWidth>0;});
   assert.ok(loaded,'Illustration du sanctuaire chargée');
+  assert.match(await summon.locator('.banner').evaluate(el=>getComputedStyle(el).backgroundImage),/summon-sanctuary-hd\.webp/);
+  const sanctuarySize=await page.evaluate(async()=>{const image=new Image();image.src='assets/ui/summon-sanctuary-hd.webp';await image.decode();return [image.naturalWidth,image.naturalHeight];});
+  assert.deepEqual(sanctuarySize,[1448,1086],'Dimensions du sanctuaire HD');
   for(const id of ['rates-button','summon-one','summon-ten','daily-claim','open-collection']){
     const within=await page.locator('#'+id).evaluate(el=>{const r=el.getBoundingClientRect(),v=el.closest('#summon-view').getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=v.left-1&&r.right<=v.right+1&&r.top>=v.top-1&&r.bottom<=v.bottom+1;});
     assert.ok(within,'Commande invocation visible : '+id);
