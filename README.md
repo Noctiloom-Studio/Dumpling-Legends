@@ -11,3 +11,9 @@ Direction artistique : pixel art HD, fantasy asiatique, héros chibi, interface 
 Priorité : écran titre, village principal et bannières d'invocation, puis héros, équipe, carte, combat, récompenses et activités.
 
 Les maquettes graphiques précèdent l'intégration fonctionnelle du jeu.
+
+## Identité visuelle — icônes
+
+![Icône Dumpling Legends](assets/app-icons/icon-192.png)
+
+Les fichiers PNG officiels (32, 180, 192 et 512 px) sont disponibles dans `assets/app-icons/`. À raccorder au HTML et au manifeste lorsque le jeu web sera intégré.
