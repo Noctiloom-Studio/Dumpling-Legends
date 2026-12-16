@@ -51,3 +51,6 @@ Les nouveaux assets doivent conserver les identifiants, les proportions et les e
 ### Collection et fiches — composition
 
 `heroes-composition.css` renforce les fonds de rareté, agrandit les portraits, conserve les grilles 3/4/6 et les silhouettes des héros non découverts. Fiche : portrait central, quatre caractéristiques sur une ligne, puissance mise en évidence, équipements et compétences hiérarchisés. Les actions de progression et leurs coûts sont inchangés. Le défilement vertical reste autorisé. Contrôles de dimensions, de commandes et captures dédiées de fiche dans Chromium.
+
+### Combat et récompenses — DL-02
+Cartes des gains après enregistrement réussi : étoiles, pièces et cristaux séparés, équipement illustré par l’icône HD existante avec secours SVG. Première victoire et répétition explicites ; aucun gain en cas de défaite ou d’erreur. Le résumé textuel demeure accessible aux lecteurs d’écran. Noms et valeurs des unités à 11 px minimum, actions de résultat à 44 px minimum. Aucun changement de règles, de cadence, de sauvegarde ou d’assets. Recette physique restante.
