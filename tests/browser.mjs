@@ -249,6 +249,15 @@ try {
     targets:[...arena.querySelectorAll('.battle-target')].filter(b=>!b.hidden).every(b=>b.getBoundingClientRect().height>=44)};
   });
   assert.ok(scene.count>=6&&scene.portraits&&scene.transparent&&scene.meters&&scene.targets,'Scène immersive : sprites carrés, ombres, transparence, jauges et cibles tactiles — '+JSON.stringify({viewport,...scene}));
+  const layout=await page.locator('#battle-live').evaluate(live=>{
+    const manual=live.querySelector('#manual-controls'),arena=live.querySelector('.battle-arena'),nav=document.querySelector('#global-nav');
+    const m=manual.getBoundingClientRect(),a=arena.getBoundingClientRect(),n=nav.getBoundingClientRect();
+    const confirm=manual.querySelector('#manual-confirm').getBoundingClientRect();
+    const allies=live.querySelector('#battle-allies').getBoundingClientRect(),enemies=live.querySelector('#battle-enemies').getBoundingClientRect();
+    return {visible:m.height>0&&confirm.bottom<=n.top+1&&a.bottom<=m.top+1,scroll:getComputedStyle(arena).overflowY,sideBySide:allies.right<=enemies.left+1};
+  });
+  assert.ok(layout.visible&&layout.scroll==='auto','Commandes manuelles visibles sans chevaucher la scène ni la navigation — '+JSON.stringify({viewport,...layout}));
+  if(viewport.width>=900)assert.ok(layout.sideBySide,'Camps face à face sur ordinateur');
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();

@@ -74,3 +74,47 @@
 @media(max-height:650px){#game #battle-live .battle-arena{padding:8px 4px;gap:4px}#game #battle-live .battle-row{padding:2px 0}#game #battle-live .battle-event{min-height:36px;padding:5px}}
 @media(prefers-reduced-motion:reduce){#game #battle-live .battle-unit[data-cast] .battle-portrait svg{animation:none!important}}
 .reduced-motion #game #battle-live .battle-unit[data-cast] .battle-portrait svg{animation:none!important}
+
+/* DL-03b : la scène peut défiler, les commandes manuelles restent à portée. */
+#game .battle-content:has(#battle-live:not([hidden]) #manual-controls:not([hidden])){
+ display:flex;flex-direction:column;overflow:hidden;
+}
+#game #battle-live:has(#manual-controls:not([hidden])){
+ flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:5px;
+}
+#game #battle-live:has(#manual-controls:not([hidden])) .battle-arena{
+ overflow-y:auto;overflow-x:hidden;align-content:start;min-height:0;overscroll-behavior:contain;
+}
+#game #battle-live:has(#manual-controls:not([hidden])) .battle-history ol{max-height:48px}
+#game #battle-live #manual-controls{gap:4px;padding:6px}
+#game #battle-live #manual-controls button{min-height:44px}
+#game #battle-live .battle-hint{margin:0;font-size:.6875rem}
+@media(min-width:900px) and (orientation:landscape){
+ #game #battle-live .battle-arena{
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  grid-template-areas:"allies-title enemies-title" "phase phase" "allies enemies" "event event";
+  align-items:end;
+ }
+ #game #battle-live .battle-arena h3:first-of-type{grid-area:enemies-title}
+ #game #battle-live .battle-arena h3:nth-of-type(2){grid-area:allies-title}
+ #game #battle-live #raid-phase{grid-area:phase}
+ #game #battle-live #battle-allies{grid-area:allies}
+ #game #battle-live #battle-enemies{grid-area:enemies}
+ #game #battle-live #battle-event{grid-area:event}
+ #game #battle-live #battle-allies .battle-unit{--advance:8px}
+ #game #battle-live #battle-enemies .battle-unit{--advance:-8px}
+ #game #battle-live .battle-unit[data-cast=attack] .battle-portrait svg{animation-name:dl-stage-strike-horizontal}
+}
+@keyframes dl-stage-strike-horizontal{0%,100%{transform:none}40%{transform:translateX(var(--advance)) scale(1.05)}}
+@media(max-height:850px) and (orientation:portrait){
+ #game #battle-live .battle-arena{padding:6px 4px;gap:3px}
+ #game #battle-live .battle-arena h3{padding:2px 10px}
+ #game #battle-live .battle-row{padding:1px 0;gap:3px}
+ #game #battle-live .battle-unit{padding:0 1px 2px;gap:2px}
+ #game #battle-live .battle-portrait svg{width:min(100%,clamp(48px,10dvh,82px))}
+ #game #battle-live #battle-enemies .battle-unit[data-boss=true] .battle-portrait svg{width:min(100%,clamp(65px,15dvh,115px))}
+ #game #battle-live .battle-unit small{padding:1px 0;line-height:1.05}
+ #game #battle-live .battle-unit .battle-energy-value{min-height:0}
+ #game #battle-live .battle-meter{height:6px}
+ #game #battle-live .battle-event{min-height:32px;padding:4px 5px}
+}

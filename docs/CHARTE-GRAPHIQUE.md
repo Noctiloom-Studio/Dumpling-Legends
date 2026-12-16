@@ -57,3 +57,5 @@ Cartes des gains après enregistrement réussi : étoiles, pièces et cristaux s
 
 ### Arènes immersives — DL-03
 La scène commune laisse apparaître les paysages HD régionaux. Unités sans fond de carte opaque, sprites carrés, ombres au sol, noms et jauges sur fond contrasté ; boss agrandis, anneau lumineux du tour actif, ciblage manuel explicite et avancée d’attaque orientée selon le camp. Cadence et effets élémentaires existants, mouvement réduit respecté. Aucun nouvel asset ni changement de moteur. La composition et les commandes sont contrôlées dans Chromium ; validation esthétique physique distincte.
+
+DL-03b : en mode manuel, commandes visibles hors du défilement interne de la scène ; en paysage PC, alliés à gauche et adversaires à droite, avancée horizontale. Portrait court compacté sans diminuer les cibles tactiles ni supprimer les statistiques. L’arène peut défiler si nécessaire ; le journal reste accessible.
