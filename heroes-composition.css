@@ -61,3 +61,6 @@
 }
 @media(max-height:650px){#game #collection-grid .hero-card svg[data-hero-art]{height:76px}#game #hero-detail .hero-detail-card svg[data-hero-art]{height:156px}}
 @media(max-width:350px){#game #collection-view,#game #hero-view{padding-inline:6px}#game #collection-grid{gap:4px}#game #collection-grid .hero-card{padding-inline:3px}#game #hero-detail .equipment-slot button{padding-inline:3px}}
+
+/* Une équipe prête accède directement à la campagne, sans retour au village. */
+#game #team-campaign{grid-column:1/-1;min-height:44px}

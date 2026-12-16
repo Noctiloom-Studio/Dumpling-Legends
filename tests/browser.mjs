@@ -391,9 +391,13 @@ try {
   const team=p.locator('#team-view');await team.waitFor({state:'visible'});
   const reserve=team.locator('#team-pool .hero-card').filter({has:p.locator('svg[data-hero-art="'+id+'"]')});
   assert.equal(await reserve.count(),1,'Héros invoqué disponible dans la réserve');
+  assert.ok(await p.locator('#team-campaign').isDisabled(),'Campagne inaccessible depuis une formation vide');
+  assert.ok(await p.locator('#team-campaign-hint').isVisible(),'Explication de la formation vide');
   await reserve.getByRole('button',{name:'Ajouter',exact:true}).click();
   assert.equal(await team.locator('#team-slots svg[data-hero-art="'+id+'"]').count(),1,'Héros ajouté à la formation');
   assert.equal(await team.locator('#team-pool svg[data-hero-art="'+id+'"]').count(),0,'Pas de doublon dans la réserve');
+  assert.ok(await p.locator('#team-campaign').isEnabled(),'Accès à la campagne après recrutement');
+  assert.ok(await p.locator('#team-campaign-hint').isHidden(),'Explication masquée quand la formation est prête');
   await capture(p,{width:320,height:640},'15-premiere-equipe');
   await p.locator('#team-return').click();
   await p.locator('#collection-view').waitFor({state:'visible'});
@@ -404,6 +408,52 @@ try {
   await p.locator('#global-nav [data-dialog="heroes"]').click();
   await p.locator('#open-team').click();
   assert.equal(await p.locator('#team-slots svg[data-hero-art="'+id+'"]').count(),1,'Formation conservée après rechargement');
+  // Former une équipe complète par les commandes normales, avec des tirages
+  // reproductibles uniquement dans ce contexte de test jetable.
+  await p.locator('#global-nav [data-dialog="summon"]').click();
+  await p.locator('#daily-claim').click();
+  await p.evaluate(()=>{
+   const values=Array.from({length:10},(_,i)=>[.9,(i%6+.5)/6]).flat();
+   const original=Math.random;
+   document.getElementById('summon-ten').addEventListener('click',()=>{
+    Math.random=()=>values.shift()??original();
+    queueMicrotask(()=>{Math.random=original;});
+   },{capture:true,once:true});
+  });
+  await p.locator('#summon-ten').click();
+  await p.locator('#result-view').waitFor({state:'visible'});
+  await p.locator('#result-team').click();
+  await p.locator('#auto-team').click();
+  assert.equal(await p.locator('#team-slots svg[data-hero-art]').count(),5,'Formation complète issue des invocations');
+  const snapshot=()=>p.evaluate(()=>({coins:profile.coins,gems:profile.gems,wins:profile.battleWins,stars:profile.campaign.clears[1]||0,items:Object.values(profile.inventory).reduce((a,b)=>a+b,0)}));
+  const before=await snapshot();
+  assert.equal(before.stars,0,'Aucune victoire initiale');
+  await p.locator('#team-campaign').click();
+  await p.locator('#campaign-screen').waitFor({state:'visible'});
+  assert.match(await p.locator('#campaign-stage-name').textContent(),/^1-1/);
+  assert.ok(await p.locator('#campaign-levels button').nth(1).isDisabled(),'Niveau suivant verrouillé avant victoire');
+  await p.locator('#campaign-enter').click();
+  assert.equal(await p.locator('#battle-preview .battle-unit').count(),5);
+  await p.locator('#battle-mode').selectOption('auto');
+  await p.locator('#battle-start').click();
+  await p.locator('#battle-result').waitFor({state:'visible',timeout:30000});
+  assert.equal(await p.locator('#battle-result-title').textContent(),'Victoire !');
+  assert.match(await p.locator('#battle-result-text').textContent(),/212 pièces.*30 cristaux.*Première victoire.*Objet :/);
+  const first=await snapshot();
+  assert.deepEqual(first,{coins:before.coins+212,gems:before.gems+30,wins:before.wins+1,stars:3,items:before.items+1},'Récompense unique et progression de la première victoire');
+  await capture(p,{width:320,height:640},'16-premiere-victoire');
+  await p.locator('#battle-replay').click();
+  await p.locator('#battle-mode').selectOption('auto');
+  await p.locator('#battle-start').click();
+  await p.locator('#battle-result').waitFor({state:'visible',timeout:30000});
+  assert.match(await p.locator('#battle-result-text').textContent(),/72 pièces.*Récompense de répétition.*Objet :/);
+  const repeat=await snapshot();
+  assert.deepEqual(repeat,{coins:first.coins+72,gems:first.gems,wins:first.wins+1,stars:3,items:first.items+1},'Rejouer ne redonne pas le bonus de première victoire');
+  await p.locator('#battle-next').click();
+  assert.equal(await p.locator('#battle-heading').textContent(),'Niveau 1-2','Niveau suivant accessible');
+  await p.reload();
+  await p.locator('#play').click();
+  assert.deepEqual(await snapshot(),repeat,'Récompenses et progression conservées après rechargement');
   assert.deepEqual(errors,[],'Aucune exception pendant le parcours de découverte');
  }finally{await onboardingContext.close();}
  console.log('Première invocation, formation et collection OK');
