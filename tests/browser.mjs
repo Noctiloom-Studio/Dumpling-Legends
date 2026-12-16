@@ -239,7 +239,7 @@ try {
   assert.ok(await page.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène sans débordement horizontal');
   const scene=await page.locator('.battle-arena').evaluate(arena=>{
     const units=[...arena.querySelectorAll('.battle-unit')];
-    return {count:units.length,portraits:units.every(c=>{
+    return {count:units.length,dimensions:units.map(c=>{const s=c.querySelector('svg'),r=s.getBoundingClientRect();return [r.width,r.height,getComputedStyle(c).backgroundImage,getComputedStyle(c).backgroundColor]}),portraits:units.every(c=>{
       const portrait=c.querySelector('.battle-portrait'),svg=portrait?.querySelector('svg');
       if(!svg)return false;
       const r=svg.getBoundingClientRect(),box=portrait.getBoundingClientRect();
@@ -248,7 +248,7 @@ try {
     meters:units.every(c=>c.querySelector('[aria-label="Points de vie"]')&&c.querySelector('[aria-label="Énergie"]')),
     targets:[...arena.querySelectorAll('.battle-target')].filter(b=>!b.hidden).every(b=>b.getBoundingClientRect().height>=44)};
   });
-  assert.ok(scene.count>=6&&scene.portraits&&scene.transparent&&scene.meters&&scene.targets,'Scène immersive : sprites carrés, ombres, transparence, jauges et cibles tactiles');
+  assert.ok(scene.count>=6&&scene.portraits&&scene.transparent&&scene.meters&&scene.targets,'Scène immersive : sprites carrés, ombres, transparence, jauges et cibles tactiles — '+JSON.stringify({viewport,...scene}));
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();

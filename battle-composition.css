@@ -31,13 +31,13 @@
  background:radial-gradient(ellipse,#0c0715dd 0 35%,#0c071588 53%,transparent 73%);
 }
 #game #battle-live .battle-portrait svg {
- width:100%;height:auto;aspect-ratio:1;max-width:132px;max-height:clamp(54px,15dvh,132px);
+ width:min(100%,clamp(54px,15dvh,132px));height:auto;aspect-ratio:1;max-width:100%;max-height:none;
  filter:drop-shadow(0 3px 1px #0f081bc9);overflow:visible;
 }
 #game #battle-live #battle-enemies .battle-unit[data-boss=true]{flex:1.55 1 0;max-width:210px}
 #game #battle-live #battle-enemies.raid-enemies .battle-unit{flex:0 1 210px;max-width:210px}
 #game #battle-live #battle-enemies .battle-unit[data-boss=true] .battle-portrait svg{
- max-width:180px;max-height:clamp(86px,21dvh,180px)
+ width:min(100%,clamp(86px,21dvh,180px));max-width:100%;max-height:none
 }
 #game #battle-live .battle-unit strong {
  min-height:2.2em;display:grid;align-content:center;width:100%;padding:2px 1px;
