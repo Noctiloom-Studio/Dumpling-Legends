@@ -54,3 +54,6 @@ Les nouveaux assets doivent conserver les identifiants, les proportions et les e
 
 ### Combat et récompenses — DL-02
 Cartes des gains après enregistrement réussi : étoiles, pièces et cristaux séparés, équipement illustré par l’icône HD existante avec secours SVG. Première victoire et répétition explicites ; aucun gain en cas de défaite ou d’erreur. Le résumé textuel demeure accessible aux lecteurs d’écran. Noms et valeurs des unités à 11 px minimum, actions de résultat à 44 px minimum. Aucun changement de règles, de cadence, de sauvegarde ou d’assets. Recette physique restante.
+
+### Arènes immersives — DL-03
+La scène commune laisse apparaître les paysages HD régionaux. Unités sans fond de carte opaque, sprites carrés, ombres au sol, noms et jauges sur fond contrasté ; boss agrandis, anneau lumineux du tour actif, ciblage manuel explicite et avancée d’attaque orientée selon le camp. Cadence et effets élémentaires existants, mouvement réduit respecté. Aucun nouvel asset ni changement de moteur. La composition et les commandes sont contrôlées dans Chromium ; validation esthétique physique distincte.
