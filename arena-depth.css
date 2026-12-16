@@ -46,3 +46,26 @@
  #game #battle-live .arena-distance::before,#game #battle-live .arena-foreground{animation:none!important}
 }
 .reduced-motion #game #battle-live .arena-distance::before,.reduced-motion #game #battle-live .arena-foreground{animation:none!important}
+
+/* DL-05b : raccord plein cadre, terrasse jusqu'au bord et formation entièrement lisible. */
+#game #battle-screen[data-area=lanterns] #battle-live .battle-arena{
+ grid-template-rows:auto auto minmax(min-content,1fr) auto;
+ align-content:start;--arena-inset:5px;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-distance{
+ position:absolute;inset:0;grid-column:auto;grid-row:auto;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-ground{
+ margin-inline:calc(-1 * var(--arena-inset));margin-bottom:-6px;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-row{align-self:center}
+@media(min-width:700px){
+ #game #battle-screen[data-area=lanterns] #battle-live .battle-arena{--arena-inset:18px}
+ #game #battle-screen[data-area=lanterns] #battle-live .arena-ground{margin-bottom:-12px}
+}
+@media(min-width:900px) and (max-height:900px){
+ #game #battle-screen[data-area=lanterns] #battle-live{--fighter-size:clamp(48px,8dvh,76px)}
+}
+@media(max-width:699px) and (max-height:700px){
+ #game #battle-screen[data-area=lanterns] #battle-live{--fighter-size:clamp(44px,7.2dvh,54px)}
+}

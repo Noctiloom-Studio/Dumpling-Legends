@@ -305,6 +305,12 @@ try {
       await page.evaluate(v=>document.documentElement.classList.toggle('reduced-motion',v),initialMotion);
     }
   }
+  const viewportStage=await page.locator('.battle-arena').evaluate(arena=>{
+    const a=arena.getBoundingClientRect(),portraits=[...arena.querySelectorAll('.battle-portrait svg')].map(e=>e.getBoundingClientRect());
+    const b=arena.querySelector('.arena-distance').getBoundingClientRect();
+    return {allVisible:portraits.every(r=>r.top>=a.top-1&&r.bottom<=a.bottom+1),fullWidth:b.left<=a.left+2&&b.right>=a.right-2,dimensions:[a.height,arena.scrollHeight]};
+  });
+  assert.ok(viewportStage.allVisible&&viewportStage.fullWidth,'Tous les sprites visibles, lointain plein cadre — '+JSON.stringify({viewport,...viewportStage}));
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   // Fixture UI temporaire : aucune action de combat ni sauvegarde, énergie rétablie avant le test réel.
