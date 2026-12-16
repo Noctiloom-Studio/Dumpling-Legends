@@ -87,3 +87,6 @@
  #game #summon-view .invocation-links{gap:4px}
  #game #summon-view .invocation-links button{font-size:.68rem}
 }
+
+/* L’action principale des résultats occupe une ligne entière, même sur mobile. */
+#game #result-view #result-team{grid-column:1/-1;min-height:44px}

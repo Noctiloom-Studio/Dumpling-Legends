@@ -366,6 +366,47 @@ try {
  assert.deepEqual(summonErrors,[]);
  await summonContext.close();
  console.log('Tirage réel et résultats OK');
+ // Parcours d'un nouveau joueur : une invocation, sa formation, puis la collection.
+ const onboardingContext=await browser.newContext({viewport:{width:320,height:640}});
+ try{
+  const p=await onboardingContext.newPage(),errors=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(baseURL);
+  await p.locator('#title-screen [data-dialog="settings"]').click();
+  await p.locator('#setting-fullscreen').uncheck();
+  await p.locator('#setting-motion').check();
+  await p.locator('#settings-close').click();
+  await p.locator('#play').click();
+  await p.locator('#global-nav [data-dialog="summon"]').click();
+  await p.locator('#summon-one').click();
+  await p.locator('#result-view').waitFor({state:'visible'});
+  assert.equal(await p.locator('#result-grid .hero-card').count(),1);
+  assert.equal(await p.locator('#result-grid .new-hero').count(),1,'Premier héros découvert');
+  const id=await p.locator('#result-grid svg[data-hero-art]').getAttribute('data-hero-art');
+  assert.ok(id,'Identifiant du héros réellement tiré');
+  assert.equal(await p.locator('#gacha-gems').textContent(),'270','Coût du tirage simple');
+  const action=p.locator('#result-team');
+  assert.ok(await action.evaluate(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>0;}),'Action tactile de composition');
+  await action.click();
+  const team=p.locator('#team-view');await team.waitFor({state:'visible'});
+  const reserve=team.locator('#team-pool .hero-card').filter({has:p.locator('svg[data-hero-art="'+id+'"]')});
+  assert.equal(await reserve.count(),1,'Héros invoqué disponible dans la réserve');
+  await reserve.getByRole('button',{name:'Ajouter',exact:true}).click();
+  assert.equal(await team.locator('#team-slots svg[data-hero-art="'+id+'"]').count(),1,'Héros ajouté à la formation');
+  assert.equal(await team.locator('#team-pool svg[data-hero-art="'+id+'"]').count(),0,'Pas de doublon dans la réserve');
+  await capture(p,{width:320,height:640},'15-premiere-equipe');
+  await p.locator('#team-return').click();
+  await p.locator('#collection-view').waitFor({state:'visible'});
+  const collected=p.locator('#collection-grid .hero-card').filter({has:p.locator('svg[data-hero-art="'+id+'"]')});
+  assert.equal(await collected.locator('.team-tag').textContent(),'Dans l’équipe');
+  await p.reload();
+  await p.locator('#play').click();
+  await p.locator('#global-nav [data-dialog="heroes"]').click();
+  await p.locator('#open-team').click();
+  assert.equal(await p.locator('#team-slots svg[data-hero-art="'+id+'"]').count(),1,'Formation conservée après rechargement');
+  assert.deepEqual(errors,[],'Aucune exception pendant le parcours de découverte');
+ }finally{await onboardingContext.close();}
+ console.log('Première invocation, formation et collection OK');
  const fallbackContext=await browser.newContext({viewport:{width:390,height:844}});
  const fallbackPage=await fallbackContext.newPage();
  const blocked=[];
