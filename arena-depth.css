@@ -40,8 +40,8 @@
 }
 @keyframes dl-distance-drift{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @keyframes dl-foreground-drift{from{transform:translateX(0)}to{transform:translateX(-1px)}}
-#game #battle-live:has(#battle-pause[aria-pressed=true]) .arena-distance::before,
-#game #battle-live:has(#battle-pause[aria-pressed=true]) .arena-foreground{animation-play-state:paused}
+#game #battle-screen[data-area=lanterns] #battle-live:has(#battle-pause[aria-pressed=true]) .arena-distance::before,
+#game #battle-screen[data-area=lanterns] #battle-live:has(#battle-pause[aria-pressed=true]) .arena-foreground{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){
  #game #battle-live .arena-distance::before,#game #battle-live .arena-foreground{animation:none!important}
 }
