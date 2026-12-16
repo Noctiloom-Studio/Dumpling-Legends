@@ -267,6 +267,28 @@ try {
     visible:r.height>0&&r.top>=a.bottom-1&&r.bottom<=nav.top+1&&roster.scrollWidth<=roster.clientWidth+1,opposed:allies.right<=enemies.left+1};
   });
   assert.ok(stageHud.count===5&&stageHud.match&&stageHud.visible&&stageHud.opposed,'HUD réel et formations face à face — '+JSON.stringify({viewport,...stageHud}));
+  const depth=await page.locator('.battle-arena').evaluate(arena=>{
+    const ground=arena.querySelector('.arena-ground'),floor=ground.querySelector('.arena-floor'),near=ground.querySelector('.arena-foreground'),far=arena.querySelector('.arena-distance');
+    const g=ground.getBoundingClientRect(),a=arena.querySelector('#battle-allies').getBoundingClientRect(),e=arena.querySelector('#battle-enemies').getBoundingClientRect();
+    const feet=[...arena.querySelectorAll('.battle-portrait')].map(p=>p.getBoundingClientRect().bottom);
+    return {visible:g.width>0&&g.height>0,under:g.left<=a.left+1&&g.right>=e.right-1&&g.top<=a.top+1&&g.bottom>=a.bottom-1,
+      feet:feet.every(y=>y>=g.top+g.height*79/384-1&&y<=g.bottom+1),floor:getComputedStyle(floor).backgroundImage,near:getComputedStyle(near).backgroundImage,
+      pointer:getComputedStyle(ground).pointerEvents,far:getComputedStyle(far,'::before').animationName};
+  });
+  assert.ok(depth.visible&&depth.under&&depth.feet&&depth.pointer==='none'&&depth.floor.includes('lanterns-floor.svg')&&depth.near.includes('lanterns-foreground.svg'),'Terrasse sous les combattants et plans indépendants — '+JSON.stringify({viewport,...depth}));
+  for(const name of ['lanterns-floor.svg','lanterns-foreground.svg']){
+    const response=await page.request.get(new URL('assets/arenas/'+name,page.url()).href);
+    assert.ok(response.ok()&&(await response.text()).includes('Noctiloom Studio'),'Asset de terrasse disponible : '+name);
+  }
+  if(viewport.width===360){
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.locator('.arena-distance').evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+    assert.equal(await page.locator('.arena-foreground').evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.locator('#battle-pause').click();
+    assert.equal(await page.locator('.arena-distance').evaluate(el=>getComputedStyle(el,'::before').animationPlayState),'paused');
+    await page.locator('#battle-pause').click();
+  }
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
   // Fixture UI temporaire : aucune action de combat ni sauvegarde, énergie rétablie avant le test réel.

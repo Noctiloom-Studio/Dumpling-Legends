@@ -1,0 +1,48 @@
+/* DL-05 : arène de référence du village des lanternes, plans indépendants.
+   La terrasse se prolonge sous toutes les positions de combat ; les autres régions restent inchangées. */
+#game #battle-live .arena-distance,#game #battle-live .arena-ground{display:none}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-arena{
+ isolation:isolate;position:relative;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-distance{
+ display:block;grid-column:1/-1;grid-row:1/5;align-self:stretch;min-height:0;
+ position:relative;overflow:hidden;pointer-events:none;z-index:0;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-distance::before{
+ content:"";position:absolute;inset:-3px;
+ background:var(--adventure-illustration,var(--adventure-art)) center 18%/cover no-repeat,var(--adventure-art) center/cover no-repeat;
+ animation:dl-distance-drift 22s ease-in-out infinite alternate;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-ground{
+ display:block;grid-column:1/-1;grid-row:3/5;align-self:stretch;min-height:0;min-width:0;
+ position:relative;overflow:hidden;pointer-events:none;z-index:1;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-floor,
+#game #battle-screen[data-area=lanterns] #battle-live .arena-foreground{
+ position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-floor{background-image:url("assets/arenas/lanterns-floor.svg")}
+#game #battle-screen[data-area=lanterns] #battle-live .arena-foreground{
+ background-image:url("assets/arenas/lanterns-foreground.svg");
+ animation:dl-foreground-drift 12s ease-in-out infinite alternate;
+}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-row{z-index:2}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-arena h3,
+#game #battle-screen[data-area=lanterns] #battle-live #raid-phase,
+#game #battle-screen[data-area=lanterns] #battle-live #battle-event{position:relative;z-index:3}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-portrait::after{
+ bottom:4%;left:10%;width:80%;height:18%;
+ background:radial-gradient(ellipse,#34202ce6 0 28%,#34202c80 53%,transparent 73%);
+}
+#game #battle-screen[data-area=lanterns] #battle-live .battle-unit.current-turn .battle-portrait::after,
+#game #battle-screen[data-area=lanterns] #battle-live .battle-unit.acting .battle-portrait::after{
+ background:radial-gradient(ellipse,#34202cdd 0 28%,#34202c80 43%,#ffe1a0 49% 53%,transparent 72%);
+}
+@keyframes dl-distance-drift{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
+@keyframes dl-foreground-drift{from{transform:translateX(0)}to{transform:translateX(-1px)}}
+#game #battle-live:has(#battle-pause[aria-pressed=true]) .arena-distance::before,
+#game #battle-live:has(#battle-pause[aria-pressed=true]) .arena-foreground{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+ #game #battle-live .arena-distance::before,#game #battle-live .arena-foreground{animation:none!important}
+}
+.reduced-motion #game #battle-live .arena-distance::before,.reduced-motion #game #battle-live .arena-foreground{animation:none!important}

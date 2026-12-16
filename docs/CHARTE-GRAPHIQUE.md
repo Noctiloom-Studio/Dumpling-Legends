@@ -62,3 +62,6 @@ DL-03b : en mode manuel, commandes visibles hors du défilement interne de la sc
 
 ### DL-04 — Combat : scène et HUD
 Formations opposées en quinconce en portrait comme en paysage. Jauges au-dessus des sprites, noms et valeurs détaillés accessibles dans le journal, portraits d’équipe et énergie sous la scène ; le portrait prêt du héros actif sélectionne la compétence existante en manuel. Aucun changement de portée, priorité de cible, règles, économie ou sauvegarde. Voir [Direction combat](DIRECTION-COMBAT.md).
+
+### DL-05 — Terrasse de combat
+Première référence : région lanternes uniquement. Lointain HD réemployé, sol original et premier plan séparés (`assets/arenas/`), points de contact des héros sur la terrasse, parallaxe lente avec pause et mouvement réduit. Conserver les autres décors jusqu’à validation de cette composition.

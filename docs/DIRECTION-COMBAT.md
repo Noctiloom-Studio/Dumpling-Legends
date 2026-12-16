@@ -18,3 +18,6 @@ Le 16 décembre 2026, Vekamel juge DL-03 encourageant mais encore loin de la fin
 3. Effets de compétence liés au vrai événement du moteur, trajectoires et impacts synchronisés, lisibles en vitesse accélérée et mouvement réduit.
 4. Boss et raids : cadrage spécifique, phase et jauge de boss, effets de phase ; aucune nouvelle mécanique sans conception validée.
 5. Harmoniser préparation, collection, fiche de héros et récompenses à partir de la référence jouable. Validation esthétique par Vekamel, indépendante de la CI.
+
+## DL-05 — Première arène de référence (16 décembre)
+Vekamel autorise la production. Le sentier des pétales reçoit une terrasse de pierres en perspective dessinée sur grille, une balustrade de fond et des pétales/végétaux en premier plan. Deux SVG distincts de 1024 × 768 (grille logique 512 × 384), paysage HD existant en lointain, horizon au-dessus des points de contact des sprites. Dérive lente indépendante du lointain et du premier plan, arrêt à la pause et en mouvement réduit. Le décor ne capte aucun clic. Première référence à valider avant déclinaison aux six autres ambiances. Pas de modification de la sauvegarde, du moteur ni des sprites.
