@@ -20,8 +20,34 @@ function chooseAction(action){const u=battle&&battleEngine.awaiting(battle);if(!
 function confirmManual(){const u=battle&&battleEngine.awaiting(battle);if(!u||battlePaused||!manualTarget)return;if(!battleEngine.act(battle,u.key,manualAction,manualTarget))return;resetManual();renderBattle();if(battle.status!=='running')finishBattle();else scheduleBattle();}
 function renderBattleUnit(u,c,actor,valid){if(!c){c=document.createElement('div');c.dataset.unit=u.key;const hp=makeBar(u.hp,u.maxHp,'hp','Points de vie'),energy=makeBar(u.energy,100,'energy','Énergie');const effect=textNode('span','','battle-effect');effect.setAttribute('aria-hidden','true');const portrait=document.createElement('div');portrait.className='battle-portrait';portrait.append(sprite(u.hero));c.dataset.boss=String(!!u.hero.mechanic||/^boss\d+$/.test(u.hero.id));c.append(portrait,textNode('strong',u.hero.name),hp,textNode('small','','battle-hp-value'),energy,textNode('small','','battle-energy-value'),effect);const button=actionButton('Cibler',()=>selectTarget(u.key),'secondary battle-target');button.setAttribute('aria-label','Cibler '+u.hero.name);c.append(button);}
  c.className='battle-unit'+(u.hp===0?' ko':'')+(battle.last?.actor===u.key?' acting':'')+(battle.last?.target===u.key?' affected':'')+(actor?.key===u.key?' current-turn':'')+(valid?' targetable':'')+(manualTarget===u.key&&valid?' selected-target':'');c.dataset.energyReady=String(u.energy>=100);c.dataset.shield=String(u.shield>0);updateMeter(c.querySelector('.hp'),u.hp,u.maxHp);updateMeter(c.querySelector('.energy'),u.energy,100);c.querySelector('.battle-hp-value').textContent=u.hp+'/'+u.maxHp+' PV';c.querySelector('.battle-energy-value').textContent='Énergie '+u.energy+' %'+(u.shield?' · Bouclier '+u.shield:'');const btn=c.querySelector('.battle-target');btn.hidden=battle.auto||!actor||!valid;btn.disabled=!valid||battlePaused;btn.textContent=manualTarget===u.key?'Choisie':'Cibler';btn.setAttribute('aria-pressed',String(manualTarget===u.key&&valid));return c;}
+// Le bandeau d’équipe reflète l’état réel du moteur. Seul le héros dont c’est le tour peut sélectionner sa compétence.
+function renderBattleRoster(actor){
+ const roster=$('battle-roster');
+ for(const u of battle.units.filter(u=>u.side==='ally')){
+  let tile=roster.querySelector('[data-roster-unit="'+u.key+'"]');
+  if(!tile){
+   tile=document.createElement('button');tile.type='button';tile.className='combat-roster-hero';tile.dataset.rosterUnit=u.key;
+   tile.append(sprite(u.hero),textNode('span',u.hero.name,'combat-roster-name'),makeBar(u.hp,u.maxHp,'hp','Points de vie'),makeBar(u.energy,100,'energy','Énergie'),textNode('span','','combat-roster-energy'));
+   tile.addEventListener('click',()=>{const a=battle&&battleEngine.awaiting(battle);if(a&&a.key===u.key&&a.energy>=100&&!battle.auto&&!battlePaused)chooseAction('skill');});
+   roster.append(tile);
+  }
+  const active=actor?.key===u.key,ready=u.hp>0&&u.energy>=100;
+  tile.dataset.active=String(active);tile.dataset.ready=String(ready);tile.dataset.ko=String(u.hp===0);
+  tile.disabled=!(active&&ready&&!battlePaused&&!battle.auto);
+  tile.setAttribute('aria-pressed',String(active&&manualAction==='skill'));
+  tile.setAttribute('aria-label',u.hero.name+' · '+u.hp+'/'+u.maxHp+' PV · énergie '+u.energy+' %'+(u.shield?' · bouclier '+u.shield:'')+(tile.disabled?'':' · choisir la compétence'));
+  tile.title=tile.getAttribute('aria-label');
+  updateMeter(tile.querySelector('.hp'),u.hp,u.maxHp);updateMeter(tile.querySelector('.energy'),u.energy,100);
+  tile.querySelector('.combat-roster-energy').textContent=u.hp===0?'K.O.':ready?'PRÊT':u.energy+' %';
+ }
+}
+function renderBattleStats(){
+ const panel=$('battle-stats');if(!panel.closest('details').open||!battle)return;
+ panel.replaceChildren(...battle.units.map(u=>textNode('p',(u.side==='ally'?'Allié · ':'Adversaire · ')+u.hero.name+' · '+u.hp+'/'+u.maxHp+' PV · '+u.energy+' % énergie'+(u.shield?' · bouclier '+u.shield:''))));
+}
 function renderBattle(){if(!battle)return;const boss=battle.units.find(u=>u.hero.mechanic);$('raid-phase').hidden=!boss;$('raid-phase').textContent=boss?(boss.enraged?'Phase 2 · Enragé · ATQ +25 %':'Phase 1 · '+boss.hero.description):'';$('battle-enemies').classList.toggle('raid-enemies',!!boss);const actor=battleEngine.awaiting(battle);if(actor?.key!==manualActor){resetManual();manualActor=actor?.key||null;}if(actor&&manualAction==='skill'&&actor.energy<100){manualAction='attack';manualTarget=null;}const options=actor?battleEngine.targets(battle,actor,manualAction):[];if(!options.some(x=>x.key===manualTarget))manualTarget=null;const valid=new Set(options.map(x=>x.key));
  $('battle-turn').textContent='Tour '+(battle.turn+(actor?1:0));$('battle-auto').textContent=battle.auto?'Full auto':'Manuel';$('battle-auto').setAttribute('aria-pressed',String(battle.auto));$('battle-speed').textContent='Vitesse ×'+battleSpeed;$('battle-pause').textContent=battlePaused?'Reprendre':'Pause';$('battle-pause').setAttribute('aria-pressed',String(battlePaused));for(const [id,side] of [['battle-enemies','enemy'],['battle-allies','ally']]){const n=$(id);for(const u of battle.units.filter(u=>u.side===side)){const existing=n.querySelector('[data-unit="'+u.key+'"]');const card=renderBattleUnit(u,existing,actor,valid.has(u.key));if(!existing)n.append(card);}}
+ renderBattleRoster(actor);renderBattleStats();
  $('manual-controls').hidden=battle.auto||battle.status!=='running';$('manual-actor').textContent=actor?'À '+actor.hero.name+' de jouer ('+actor.energy+' % énergie)':'Tour adverse…';$('manual-attack').disabled=!actor||battlePaused;$('manual-skill').disabled=!actor||actor.energy<100||battlePaused;$('manual-attack').setAttribute('aria-pressed',String(manualAction==='attack'));$('manual-skill').setAttribute('aria-pressed',String(manualAction==='skill'));$('manual-target-hint').textContent=actor?(manualTarget?'Cible : '+options.find(x=>x.key===manualTarget).hero.name:'Choisis '+(manualAction==='skill'&&['Gardien','Soigneur'].includes(actor.hero.role)?'un allié.':'un adversaire.')):'Les adversaires jouent automatiquement.';$('manual-confirm').disabled=!actor||!manualTarget||battlePaused;
  renderBattleImpact();if(battle.log.length)$('battle-event').textContent=battle.log[0];if($('battle-log').closest('details').open)$('battle-log').replaceChildren(...battle.log.map(s=>textNode('li',s)));}
 // Un retour visuel par tour résolu, sans relancer les animations lors d’un choix de cible.
@@ -57,7 +83,7 @@ function renderBattleImpact(){
  effect.classList.add('is-visible');
 }
 function scheduleBattle(){stopBattleTimer();if(battlePaused||document.hidden||!battle||battle.status!=='running'||battleScreen.hidden||battleEngine.awaiting(battle))return;battleTimer=setTimeout(()=>{battleTimer=null;if(battlePaused||!battle||battleScreen.hidden||battle.status!=='running'||battleEngine.awaiting(battle))return;battleEngine.step(battle);renderBattle();if(battle.status==='running')scheduleBattle();else finishBattle();},480/battleSpeed);}
-function startBattle(){if(!profile.team.length)return;stopBattleTimer();battle=battleEngine.start(profile.team.map(id=>({hero:byHero(id),stats:heroSystem.stats(id,profile)})),(encounter==='raid'?raids.enemies(raidId,raidLevel):encounter==='dungeon'?dungeons.enemies(dungeonId,dungeonLevel):campaign.enemies(activeStage)));battle.auto=$('battle-mode').value==='auto';resetManual();$('battle-enemies').replaceChildren();$('battle-allies').replaceChildren();battleSpeed=sessionSettings.speed;battlePaused=false;battleSaved=false;$('battle-event').textContent='Le combat commence.';$('battle-heading').textContent=encounter==='raid'?raids.get(raidId,raidLevel).name:encounter==='dungeon'?dungeons.get(dungeonId,dungeonLevel).name:campaign.get(activeStage).name;battleView('live');renderBattle();scheduleBattle();}
+function startBattle(){if(!profile.team.length)return;stopBattleTimer();battle=battleEngine.start(profile.team.map(id=>({hero:byHero(id),stats:heroSystem.stats(id,profile)})),(encounter==='raid'?raids.enemies(raidId,raidLevel):encounter==='dungeon'?dungeons.enemies(dungeonId,dungeonLevel):campaign.enemies(activeStage)));battle.auto=$('battle-mode').value==='auto';resetManual();$('battle-enemies').replaceChildren();$('battle-allies').replaceChildren();$('battle-roster').replaceChildren();$('battle-stats').replaceChildren();battleSpeed=sessionSettings.speed;battlePaused=false;battleSaved=false;$('battle-event').textContent='Le combat commence.';$('battle-heading').textContent=encounter==='raid'?raids.get(raidId,raidLevel).name:encounter==='dungeon'?dungeons.get(dungeonId,dungeonLevel).name:campaign.get(activeStage).name;battleView('live');renderBattle();scheduleBattle();}
 // Présentation uniquement : les gains ne sont affichés qu'après validation du résultat.
 function renderBattleRewards(r){
  const panel=$('battle-rewards'),summary=$('battle-result-text'),loot=$('battle-loot');
@@ -103,7 +129,7 @@ function renderRaids(){const clears=profile.raids.clears;$('raid-total').textCon
 $('raid-enter').addEventListener('click',()=>openRaidBattle(raidId,raidLevel));$('raid-back').addEventListener('click',()=>{$('raid-screen').hidden=true;showScreen('village');});$('team-return').parentElement.after(actionButton('Raids',()=>openRaids(),'secondary'));
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&battle?.status==='running'&&!battleScreen.hidden){battlePaused=true;stopBattleTimer();renderBattle();}});
-$('battle-log').closest('details').addEventListener('toggle',()=>{if(battle&&$('battle-log').closest('details').open)$('battle-log').replaceChildren(...battle.log.map(s=>textNode('li',s)));});
+$('battle-log').closest('details').addEventListener('toggle',()=>{if(battle&&$('battle-log').closest('details').open){renderBattleStats();$('battle-log').replaceChildren(...battle.log.map(s=>textNode('li',s)));}});
 
 
 // Navigation principale : les transitions réutilisent les écrans et protections existants.

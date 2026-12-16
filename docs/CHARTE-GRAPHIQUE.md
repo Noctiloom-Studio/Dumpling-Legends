@@ -59,3 +59,6 @@ Cartes des gains après enregistrement réussi : étoiles, pièces et cristaux s
 La scène commune laisse apparaître les paysages HD régionaux. Unités sans fond de carte opaque, sprites carrés, ombres au sol, noms et jauges sur fond contrasté ; boss agrandis, anneau lumineux du tour actif, ciblage manuel explicite et avancée d’attaque orientée selon le camp. Cadence et effets élémentaires existants, mouvement réduit respecté. Aucun nouvel asset ni changement de moteur. La composition et les commandes sont contrôlées dans Chromium ; validation esthétique physique distincte.
 
 DL-03b : en mode manuel, commandes visibles hors du défilement interne de la scène ; en paysage PC, alliés à gauche et adversaires à droite, avancée horizontale. Portrait court compacté sans diminuer les cibles tactiles ni supprimer les statistiques. L’arène peut défiler si nécessaire ; le journal reste accessible.
+
+### DL-04 — Combat : scène et HUD
+Formations opposées en quinconce en portrait comme en paysage. Jauges au-dessus des sprites, noms et valeurs détaillés accessibles dans le journal, portraits d’équipe et énergie sous la scène ; le portrait prêt du héros actif sélectionne la compétence existante en manuel. Aucun changement de portée, priorité de cible, règles, économie ou sauvegarde. Voir [Direction combat](DIRECTION-COMBAT.md).

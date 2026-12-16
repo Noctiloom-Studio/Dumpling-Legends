@@ -258,8 +258,24 @@ try {
   });
   assert.ok(combatLayout.visible&&combatLayout.scroll==='auto','Commandes manuelles visibles sans chevaucher la scène ni la navigation — '+JSON.stringify({viewport,...combatLayout}));
   if(viewport.width>=900)assert.ok(combatLayout.sideBySide,'Camps face à face sur ordinateur');
+  const stageHud=await page.locator('#battle-live').evaluate(live=>{
+    const roster=live.querySelector('#battle-roster'),tiles=[...roster.querySelectorAll('[data-roster-unit]')];
+    const r=roster.getBoundingClientRect(),a=live.querySelector('.battle-arena').getBoundingClientRect();
+    const nav=document.querySelector('#global-nav').getBoundingClientRect();
+    const allies=live.querySelector('#battle-allies').getBoundingClientRect(),enemies=live.querySelector('#battle-enemies').getBoundingClientRect();
+    return {count:tiles.length,match:tiles.every(t=>{const u=battle.units.find(x=>x.key===t.dataset.rosterUnit),actor=battleEngine.awaiting(battle);return u&&+t.querySelector('.hp').getAttribute('aria-valuenow')===u.hp&&+t.querySelector('.energy').getAttribute('aria-valuenow')===u.energy&&t.disabled===!(actor?.key===u.key&&u.energy>=100&&!battlePaused&&!battle.auto)}),
+    visible:r.height>0&&r.top>=a.bottom-1&&r.bottom<=nav.top+1&&roster.scrollWidth<=roster.clientWidth+1,opposed:allies.right<=enemies.left+1};
+  });
+  assert.ok(stageHud.count===5&&stageHud.match&&stageHud.visible&&stageHud.opposed,'HUD réel et formations face à face — '+JSON.stringify({viewport,...stageHud}));
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
+  // Fixture UI temporaire : aucune action de combat ni sauvegarde, énergie rétablie avant le test réel.
+  if(viewport.width===360){
+    const originalEnergy=await page.evaluate(()=>{const u=battleEngine.awaiting(battle);const e=u.energy;u.energy=100;renderBattle();return e;});
+    await page.locator('#battle-roster .combat-roster-hero:not(:disabled)').click();
+    assert.equal(await page.locator('#manual-skill').getAttribute('aria-pressed'),'true','Le portrait prêt sélectionne la compétence existante');
+    await page.evaluate(e=>{battleEngine.awaiting(battle).energy=e;chooseAction('attack');},originalEnergy);
+  }
   await page.locator('#battle-enemies .battle-target:visible').first().click();await page.locator('#manual-confirm').click();
   await page.locator('.battle-effect.is-visible').waitFor({state:'attached'});
   assert.equal(await page.locator('.battle-effect.is-visible').count(),1,'Un retour visuel du dernier tour');
