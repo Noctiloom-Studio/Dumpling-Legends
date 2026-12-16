@@ -76,6 +76,7 @@
 .reduced-motion #game #battle-live .battle-unit[data-cast] .battle-portrait svg{animation:none!important}
 
 /* DL-03b : la scène peut défiler, les commandes manuelles restent à portée. */
+@media(min-height:540px){
 #game .battle-content:has(#battle-live:not([hidden]) #manual-controls:not([hidden])){
  display:flex;flex-direction:column;overflow:hidden;
 }
@@ -86,6 +87,7 @@
  overflow-y:auto;overflow-x:hidden;align-content:start;min-height:0;overscroll-behavior:contain;
 }
 #game #battle-live:has(#manual-controls:not([hidden])) .battle-history ol{max-height:48px}
+}
 #game #battle-live #manual-controls{gap:4px;padding:6px}
 #game #battle-live #manual-controls button{min-height:44px}
 #game #battle-live .battle-hint{margin:0;font-size:.6875rem}
