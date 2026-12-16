@@ -281,13 +281,29 @@ try {
     assert.ok(response.ok()&&(await response.text()).includes('Noctiloom Studio'),'Asset de terrasse disponible : '+name);
   }
   if(viewport.width===360){
-    await page.emulateMedia({reducedMotion:'reduce'});
-    assert.equal(await page.locator('.arena-distance').evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
-    assert.equal(await page.locator('.arena-foreground').evaluate(el=>getComputedStyle(el).animationName),'none');
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.locator('#battle-pause').click();
-    assert.equal(await page.locator('.arena-distance').evaluate(el=>getComputedStyle(el,'::before').animationPlayState),'paused');
-    await page.locator('#battle-pause').click();
+    // Le parcours active déjà le réglage de mouvement réduit dans le jeu.
+    // Isoler successivement les deux protections puis la pause, et rétablir l’état initial.
+    const readFar=()=>page.locator('.arena-distance').evaluate(el=>{const s=getComputedStyle(el,'::before');return [s.animationName,s.animationPlayState];});
+    assert.equal((await readFar())[0],'none','Mouvement réduit du jeu');
+    const initialMotion=await page.evaluate(()=>document.documentElement.classList.contains('reduced-motion'));
+    assert.equal(initialMotion,true);
+    await page.evaluate(()=>document.documentElement.classList.remove('reduced-motion'));
+    try{
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.equal((await readFar())[0],'none','Mouvement réduit système');
+      assert.equal(await page.locator('.arena-foreground').evaluate(el=>getComputedStyle(el).animationName),'none');
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      assert.deepEqual(await readFar(),['dl-distance-drift','running']);
+      await page.locator('#battle-pause').click();
+      assert.equal(await page.locator('#battle-pause').getAttribute('aria-pressed'),'true');
+      assert.deepEqual(await readFar(),['dl-distance-drift','paused']);
+      assert.equal(await page.locator('.arena-foreground').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+      await page.locator('#battle-pause').click();
+      assert.deepEqual(await readFar(),['dl-distance-drift','running']);
+    }finally{
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await page.evaluate(v=>document.documentElement.classList.toggle('reduced-motion',v),initialMotion);
+    }
   }
   await capture(page,viewport,'09-combat');
   await page.locator('#manual-actor').waitFor({state:'visible'});await page.locator('#battle-enemies .battle-target:visible').first().waitFor({state:'visible'});const turn=await page.locator('#battle-turn').textContent();await assertNav('home');page.once('dialog',d=>d.dismiss());await nav.locator('[data-dialog="heroes"]').click();assert.ok(await page.locator('#battle-live').isVisible(),'Refus d’abandon : combat conservé');await page.waitForTimeout(800);assert.equal(await page.locator('#battle-turn').textContent(),turn,'Attente du choix');
