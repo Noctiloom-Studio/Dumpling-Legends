@@ -1,7 +1,19 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
-const html=fs.readFileSync('index.html','utf8');
+// Interface classique (forge, inventaire, donjons, raids, missions) : classique.html.
+const html=fs.readFileSync('classique.html','utf8');
+// Nouveau jeu (index.html) : mêmes moteurs de règles, rendu PixiJS dans jeu/.
+{
+ const page=fs.readFileSync('index.html','utf8');
+ for(const match of page.matchAll(/(?:src|href)="([^"]+)"/g)){const path=match[1];if(!/^(https?:|#|data:)/.test(path))assert.ok(fs.existsSync(path),'Fichier absent (nouveau jeu) : '+path);}
+ for(const moteur of ['summon-engine.js','hero-engine.js','battle-engine.js','campaign-engine.js','equipment-engine.js','progression-engine.js'])assert.ok(page.includes('src="'+moteur+'"'),'Moteur non chargé par le nouveau jeu : '+moteur);
+ const modules=fs.readdirSync('jeu').filter(f=>f.endsWith('.js'));
+ for(const f of modules){const code=fs.readFileSync('jeu/'+f,'utf8');for(const [,dep] of code.matchAll(/from '\.\/([^']+)'/g))assert.ok(fs.existsSync('jeu/'+dep),'Module absent : '+dep+' (importé par '+f+')');for(const [,img] of code.matchAll(/'(assets\/[^'$`]+\.(?:webp|png|svg))'/g))assert.ok(fs.existsSync(img),'Image absente : '+img+' dans '+f);}
+ const css=fs.readFileSync('jeu/style.css','utf8');
+ for(const match of css.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)){const path=match[1].trim();if(!/^(https?:|data:|#)/.test(path))assert.ok(fs.existsSync('jeu/'+path),'Ressource CSS absente : '+path);}
+ assert.ok(page.includes('vendor/pixi.min.js')&&fs.existsSync('vendor/LICENSE-pixi.txt'),'PixiJS et sa licence');
+}
 const scripts=[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(x=>x[1]);
 for(const script of scripts)new vm.Script(fs.readFileSync(script,'utf8'),{filename:script});
 for(const match of html.matchAll(/(?:src|href)="([^"]+)"/g)){const path=match[1];if(!/^(https?:|#|data:)/.test(path))assert.ok(fs.existsSync(path),'Fichier absent : '+path);}

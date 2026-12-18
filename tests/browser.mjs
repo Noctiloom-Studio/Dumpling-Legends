@@ -2,6 +2,8 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const baseURL=process.env.DUMPLING_TEST_URL||'http://127.0.0.1:8000/';
+// Les parcours historiques visent l'interface classique ; le nouveau jeu a son propre parcours (fin de fichier).
+const classicURL=new URL('classique.html',baseURL).href;
 const captureDir=process.env.DUMPLING_CAPTURES;
 if(captureDir)fs.mkdirSync(captureDir,{recursive:true});
 async function capture(page,viewport,name){
@@ -42,7 +44,7 @@ try {
  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1366,height:768}]){
   const context=await browser.newContext({viewport});
   await context.addInitScript(()=>{if(!localStorage.getItem('dumpling-legends.profile.v1'))localStorage.setItem('dumpling-legends.profile.v1',JSON.stringify({name:'Test',coins:10000,gems:300,owned:{bao:1,miso:1,nori:1,suki:1,yuzu:1},team:['bao','miso','nori','suki','yuzu']}));});
-  const page=await context.newPage();const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});await page.goto(baseURL);
+  const page=await context.newPage();const errors=[],failed=[];page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});await page.goto(classicURL);
   await page.locator('#title-screen [data-dialog="settings"]').click();await page.locator('#setting-mode').selectOption('manual');await page.locator('#setting-speed').selectOption('4');await page.locator('#setting-fullscreen').uncheck();await page.locator('#setting-motion').check();await page.locator('#settings-close').click();
   await capture(page,viewport,'01-titre');
   await page.locator('#play').click();await page.locator('#village-screen').waitFor({state:'visible'});
@@ -388,7 +390,7 @@ try {
   const page=await context.newPage();const errors=[];const failed=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});
-  await page.goto(baseURL);
+  await page.goto(classicURL);
   await page.locator('#title-screen [data-dialog="settings"]').click();
   await page.locator('#setting-fullscreen').uncheck();
   await page.locator('#settings-close').click();
@@ -425,7 +427,7 @@ try {
  const summonContext=await browser.newContext({viewport:{width:390,height:844}});
  const summonPage=await summonContext.newPage();const summonErrors=[];
  summonPage.on('pageerror',e=>summonErrors.push(e.message));
- await summonPage.goto(baseURL);
+ await summonPage.goto(classicURL);
  await summonPage.locator('#title-screen [data-dialog="settings"]').click();
  await summonPage.locator('#setting-fullscreen').uncheck();
  await summonPage.locator('#setting-motion').check();
@@ -452,7 +454,7 @@ try {
  try{
   const p=await onboardingContext.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(baseURL);
+  await p.goto(classicURL);
   await p.locator('#title-screen [data-dialog="settings"]').click();
   await p.locator('#setting-fullscreen').uncheck();
   await p.locator('#setting-motion').check();
@@ -563,7 +565,7 @@ try {
   const p=await vivantContext.newPage(),errors=[],failed=[],dialogs=[];
   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});
   p.on('dialog',d=>{dialogs.push(d.message());d.dismiss();});
-  await p.goto(baseURL);
+  await p.goto(classicURL);
   await p.locator('#title-screen [data-dialog="settings"]').click();await p.locator('#setting-fullscreen').uncheck();
   assert.equal(await p.locator('#setting-motion').isChecked(),false,'Animations actives pour ce parcours');
   assert.equal(await p.locator('#setting-sound').isChecked(),true,'Effets sonores proposés');
@@ -612,7 +614,7 @@ try {
  const fallbackPage=await fallbackContext.newPage();
  const blocked=[];
  await fallbackPage.route(/\/assets\/(?:heroes\/bao|equipment\/bamboo-blade|raids\/oni|enemies\/bandit|enemies\/boss10)\.webp$/,route=>{blocked.push(route.request().url());return route.abort();});
- await fallbackPage.goto(baseURL);
+ await fallbackPage.goto(classicURL);
  const fallbackResult=await fallbackPage.evaluate(async()=>{
   const bt=createBattleEngine(),cs=createCampaign(bt,createSummonEngine().normalize);
   const items=[
@@ -637,4 +639,35 @@ try {
  assert.equal(new Set(blocked).size,5,'Cinq ressources HD volontairement indisponibles');
  await fallbackContext.close();
  console.log('Secours graphiques OK');
+ // Nouveau jeu (index.html) : parcours d'un nouveau joueur jusqu'à la première victoire, sauvegarde partagée.
+ const nouveau=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const p=await nouveau.newPage(),errors=[],failed=[];
+  p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});
+  await p.goto(baseURL);
+  await p.locator('#ecran-titre .appel').waitFor({state:'visible',timeout:30000});
+  assert.equal(await p.locator('#rendu').count(),1,'Rendu PixiJS présent');
+  await p.locator('#ecran-titre').click();
+  await p.locator('#ecran-village .onglet.aventure').waitFor({state:'visible',timeout:20000});
+  assert.equal(await p.locator('#ecran-village [data-enseigne]').count(),7,'Enseignes du village');
+  await p.locator('.onglet[data-onglet=invocation]').click();
+  await p.locator('[data-tirage="10"]').waitFor({state:'visible',timeout:20000});
+  await p.locator('[data-tirage="10"]').click();
+  assert.equal(await p.evaluate(()=>{const v=JSON.parse(localStorage.getItem('dumpling-legends.profile.v1'));return Object.values(v.owned).reduce((a,b)=>a+b,0);}),10,'Dix héros enregistrés avant l’animation');
+  await p.locator('.passer').click();
+  await p.locator('text=Continuer').click({timeout:20000});
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).team.length>0,null,{timeout:10000});
+  await p.locator('#ecran-invocation .entete .btn-rond').click({timeout:20000});
+  await p.locator('#ecran-village .onglet.aventure').waitFor({state:'visible',timeout:20000});
+  await p.locator('#ecran-village .onglet.aventure').click();
+  await p.locator('#ecran-campagne .fiche-etape .btn-or').click({timeout:20000});
+  await p.locator('#ecran-combat .portrait').first().waitFor({state:'visible',timeout:20000});
+  await p.locator('[data-vitesse]').click();await p.locator('[data-vitesse]').click();
+  await p.locator('#ecran-combat .resultat').waitFor({state:'visible',timeout:90000});
+  const profil=await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));
+  assert.ok(profil.campaign.clears[1]>=1,'Première victoire enregistrée');
+  assert.ok(await p.evaluate(()=>{try{createSummonEngine().normalize(JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));return true;}catch{return false;}}),'Sauvegarde lisible par les moteurs');
+  assert.deepEqual(errors,[],'Aucune exception dans le nouveau jeu');assert.deepEqual(failed,[],'Ressources manquantes dans le nouveau jeu');
+ }finally{await nouveau.close();}
+ console.log('Nouveau jeu : invocation, équipe et première victoire OK');
 } finally {await browser.close();}
