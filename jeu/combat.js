@@ -5,6 +5,7 @@ import {jouer,jouerMusique} from './audio.js';
 import {icone} from './icones.js';
 import {prochaineEtape} from './campagne.js';
 import {FONDS_DONJONS,FONDS_RAIDS} from './donjons.js';
+import {construireArene,areneDe,imagesArene} from './arene.js';
 
 const CORPS=new Set(['Gardien','Combattant','Assassin','Boss']);
 const MECANIQUES={flame:'Tempête de cendres',shell:'Carapace ancestrale',drain:'Éclipse'};
@@ -13,8 +14,8 @@ const BANDEAUX=['assets/ui/adventure-lanterns-illustration.webp','assets/ui/adve
 export const enCombat=()=>!!b;
 
 // Accès en lecture pour les tests automatisés (aucune règle modifiable par ce biais).
-globalThis.dumplingTest=Object.freeze({combat:()=>b});
-let racine,decor,terrain,sol,effets,textes,surCouche,onde,b,rencontre,params0,unites=new Map(),vitesse=1,auto=false,pause=false,file=[],degats=new Map(),jeton=0,secousse=0,desabonner=[],ambiance;
+globalThis.dumplingTest=Object.freeze({combat:()=>b,aller:(n,p)=>allerA(n,p)});
+let racine,decor,avantPlan,arene,terrain,sol,effets,textes,surCouche,onde,b,rencontre,params0,unites=new Map(),vitesse=1,auto=false,pause=false,file=[],degats=new Map(),jeton=0,secousse=0,desabonner=[],ambiance;
 
 // Une rencontre décrit ce qui change d'un mode à l'autre : adversaires, décor, règlement, suite.
 function creerRencontre(p){
@@ -43,6 +44,8 @@ declarerScene('combat',{
  async entrer(params){
   params0=params.mode?params:{mode:'campagne',etape:params.etape};
   rencontre=creerRencontre(params0);
+  rencontre.arene=areneDe(rencontre.fond);
+  try{await PIXI.Assets.load(imagesArene(rencontre.arene));}catch{}
   const p=etat.profil;
   const equipe=p.team.map(h=>({hero:herosParId(h),stats:regles.heros.stats(h,p)}));
   b=regles.combat.start(equipe,rencontre.ennemis);b.auto=false;
@@ -50,9 +53,9 @@ declarerScene('combat',{
   jouerMusique('combat');
   racine=new PIXI.Container();couches.scene.addChild(racine);
   decor=new PIXI.Container();terrain=new PIXI.Container();terrain.sortableChildren=true;
-  sol=new PIXI.Container();effets=new Particules();textes=new PIXI.Container();surCouche=new PIXI.Container();ambiance=new Particules();
+  sol=new PIXI.Container();avantPlan=new PIXI.Container();effets=new Particules();textes=new PIXI.Container();surCouche=new PIXI.Container();ambiance=new Particules();
   if(FILTRES.ShockwaveFilter){onde=new FILTRES.ShockwaveFilter({center:{x:0,y:0},amplitude:26,wavelength:140,speed:700,brightness:1.1,radius:-1,time:10});}
-  racine.addChild(decor,sol,ambiance,terrain,effets,textes,surCouche);
+  racine.addChild(decor,sol,ambiance,terrain,avantPlan,effets,textes,surCouche);
   construireDecor();
   unites=new Map();
   for(const u of b.units)unites.set(u.key,creerUnite(u));
@@ -65,7 +68,7 @@ declarerScene('combat',{
    // L'onde de choc ne coûte rien hors de ses 1,2 s d'existence.
    if(onde){if(onde.time<1.2){onde.time+=dtReel;if(!racine.filters?.length)racine.filters=[onde];}else if(racine.filters?.length)racine.filters=null;}
    for(const U of unites.values())animerUnite(U,dt,temps);
-   effets.maj(dt);ambiance.maj(dt);
+   effets.maj(dt);ambiance.maj(dt);arene?.maj(temps);
    if(Math.random()<dtReel*6)emettreAmbiance();
    if(secousse>.3){racine.position.set(hasard(-secousse,secousse),hasard(-secousse,secousse));secousse*=Math.pow(.0025,dtReel);}else racine.position.set(0,0);
   }));
@@ -79,26 +82,18 @@ declarerScene('combat',{
  }
 });
 
-/* ---------------- Décor : illustration du chapitre reflétée sur un sol poli ---------------- */
+/* ---------------- Décor : arène peinte en calques (outils/arenes), voiles pour l'interface ---------------- */
 function toileDegrade(arrets){const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),d=g.createLinearGradient(0,0,0,256);for(const [o,col] of arrets)d.addColorStop(o,col);g.fillStyle=d;g.fillRect(0,0,4,256);return PIXI.Texture.from(c);}
 function construireDecor(){
- if(decor.isCachedAsTexture)decor.cacheAsTexture(false);
- decor.removeChildren().forEach(c=>c.destroy());sol.removeChildren().forEach(c=>c.destroy());
- const {W,H}=vue,horizon=H*.36,t=texture(rencontre.fond);
- const s=Math.max(W/t.width,(H*.44)/t.height);
- const ciel=new PIXI.Sprite(t);ciel.anchor.set(.5,1);ciel.scale.set(s);ciel.position.set(W/2,horizon+H*.06);
- const reflet=new PIXI.Sprite(t);reflet.anchor.set(.5,1);reflet.scale.set(s,-s*.75);reflet.position.set(W/2,horizon+H*.06);reflet.alpha=.32;reflet.tint=0x9a80c8;
- reflet.filters=[new PIXI.BlurFilter({strength:5,quality:2})];
- const voile=new PIXI.Sprite(toileDegrade([[0,'rgba(22,15,37,0)'],[.08,'rgba(22,15,37,.45)'],[.6,'rgba(16,9,28,.82)'],[1,'rgba(10,5,18,.96)']]));voile.position.set(0,horizon+H*.02);voile.width=W;voile.height=H-horizon;
- const haut=new PIXI.Sprite(toileDegrade([[0,'rgba(12,6,22,.7)'],[1,'rgba(12,6,22,0)']]));haut.width=W;haut.height=H*.14;
- const brume=new PIXI.Sprite(tex.lueur);brume.anchor.set(.5);brume.position.set(W/2,horizon+H*.06);brume.scale.set(W/40,H/260);brume.tint=0xb48cff;brume.alpha=.28;brume.blendMode='add';
- const grille=new PIXI.Graphics(),fuite={x:W/2,y:horizon-H*.12},bas=H*1.05;
- for(let i=-9;i<=9;i++){const x=W/2+i*W*.16;grille.moveTo(fuite.x+(x-fuite.x)*((horizon+H*.06-fuite.y)/(bas-fuite.y)),horizon+H*.06).lineTo(x,bas);}
- for(let k=1;k<9;k++){const f=Math.pow(k/9,1.8),y=horizon+H*.06+(bas-horizon-H*.06)*f;grille.moveTo(0,y).lineTo(W,y);}
- grille.stroke({width:1.2,color:0xf0c062,alpha:.11});grille.blendMode='add';
- decor.addChild(ciel,reflet,voile,brume,grille,haut);
- // Décor fixe (reflet flouté compris) : rendu une fois puis réutilisé.
- decor.cacheAsTexture?.(true);
+ for(const c of decor.removeChildren())c.destroy({children:true});
+ for(const c of avantPlan.removeChildren())c.destroy({children:true});
+ sol.removeChildren().forEach(c=>c.destroy());
+ const {W,H,C}=vue,paysage=W>H*1.05,zw=paysage?Math.min(W,H*1.3):C.w;
+ arene=construireArene(rencontre.arene,W,H,zw,Math.min(2,window.devicePixelRatio||1));
+ // Voiles discrets en haut et en bas : l'interface reste lisible sans éteindre le décor.
+ const haut=new PIXI.Sprite(toileDegrade([[0,'rgba(12,6,22,.6)'],[1,'rgba(12,6,22,0)']]));haut.width=W;haut.height=H*.13;
+ const bas=new PIXI.Sprite(toileDegrade([[0,'rgba(12,6,22,0)'],[1,'rgba(12,6,22,.6)']]));bas.width=W;bas.height=H*.16;bas.y=H*.84;
+ decor.addChild(arene.arriere,haut);avantPlan.addChild(arene.avant,bas);
 }
 function emettreAmbiance(){
  const {W,H}=vue;

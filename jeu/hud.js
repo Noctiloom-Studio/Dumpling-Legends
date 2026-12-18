@@ -1,5 +1,6 @@
 // Éléments d'interface communs : barre du joueur, ressources, navigation du bas, gains qui s'envolent.
 import {$,$$,el,nombre,compter,etat,regles,jourLocal,herosParId,IMAGES_HEROS,allerA,animer,ease,sceneCourante} from './noyau.js';
+import {nomJoueur,remplirAvatar,suivreProfil} from './profil.js';
 import {icone} from './icones.js';
 import {jouer} from './audio.js';
 import {ouvrirReglages} from './reglages.js';
@@ -17,19 +18,21 @@ export function barreHaut(){
   el('button',{type:'button',class:'plus','aria-label':titre+' : en obtenir',onclick:()=>{jouer('tap');if(sceneCourante()!==vers)allerA(vers);}},'+'));
  return el('div',{class:'barre-haut'},
   el('button',{type:'button',class:'joueur','aria-label':'Profil et réglages',onclick:()=>{jouer('tap');ouvrirReglages();}},
-   el('span',{class:'avatar'},el('img',{src:IMAGES_HEROS(chef()),alt:'','data-avatar':''})),
-   el('span',{},el('b',{'data-nom':''},p.name),el('small',{},'Puissance ',el('span',{'data-puissance-hud':''},nombre(regles.heros.teamPower(p)))))),
+   remplirAvatar(el('span',{class:'avatar','data-avatar':''}),IMAGES_HEROS(chef())),
+   el('span',{},el('b',{'data-nom':''},nomJoueur()),el('small',{},'Puissance ',el('span',{'data-puissance-hud':''},nombre(regles.heros.teamPower(p)))))),
   el('div',{class:'ressources'},
    ressource('coins','piece','Pièces',p.coins,'modes'),
    ressource('gems','cristal','Cristaux',p.gems,'invocation'))
  );
 }
+// Le profil Noctiloom (pseudo, photo) peut changer dans la bibliothèque pendant la partie.
+suivreProfil(()=>{if(etat.profil)majBarreHaut();});
 export function majBarreHaut(){
  const p=etat.profil;
  for(const n of $$('[data-ressource=coins] [data-valeur]'))compter(n,p.coins);
  for(const n of $$('[data-ressource=gems] [data-valeur]'))compter(n,p.gems);
- for(const n of $$('[data-nom]'))n.textContent=p.name;
- for(const n of $$('[data-avatar]'))n.src=IMAGES_HEROS(chef());
+ for(const n of $$('[data-nom]'))n.textContent=nomJoueur();
+ for(const n of $$('[data-avatar]'))remplirAvatar(n,IMAGES_HEROS(chef()));
  for(const n of $$('[data-puissance-hud]'))n.textContent=nombre(regles.heros.teamPower(p));
  majPastillesNav();
 }

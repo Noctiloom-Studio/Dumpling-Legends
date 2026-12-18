@@ -650,6 +650,14 @@ try {
   await p.locator('#ecran-titre').click();
   await p.locator('#ecran-village .onglet.aventure').waitFor({state:'visible',timeout:20000});
   assert.equal(await p.locator('#ecran-village [data-enseigne]').count(),9,'Enseignes du village');
+  // Coffre d'expédition : lancé à la première visite, la feuille s'ouvre et refuse un coffre vide.
+  await p.locator('#ecran-village [data-action=coffre]').waitFor({state:'visible',timeout:10000});
+  assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).idle?.since>0),'Coffre lancé dans la sauvegarde');
+  await p.locator('#ecran-village [data-action=coffre]').click();
+  await p.locator('.feuille-m.coffre .gains-coffre').waitFor({state:'visible',timeout:10000});
+  assert.ok(await p.locator('.feuille-m.coffre .btn-or').isDisabled(),'Coffre vide : récupération impossible');
+  await p.locator('.feuille-m .fermer').click();
+  await p.locator('.feuille-fond').waitFor({state:'detached',timeout:5000});
   await p.locator('.onglet[data-onglet=invocation]').click();
   await p.locator('[data-tirage="10"]').waitFor({state:'visible',timeout:20000});
   await p.locator('[data-tirage="10"]').click();
@@ -663,6 +671,7 @@ try {
   await p.locator('#ecran-modes .mode[data-mode=campagne]').click({timeout:20000});
   await p.locator('#ecran-campagne [data-action=combattre]').click({timeout:20000});
   await p.locator('#ecran-combat .portrait').first().waitFor({state:'visible',timeout:20000});
+  assert.ok(await p.evaluate(()=>['sol','fond','torii'].every(n=>PIXI.Assets.cache.has('assets/arenes/lanternes/'+n+'.webp'))),'Arène peinte chargée pour le chapitre 1');
   await p.locator('[data-vitesse]').click();await p.locator('[data-vitesse]').click();
   await p.locator('#ecran-combat .resultat').waitFor({state:'visible',timeout:90000});
   const profil=await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));
@@ -703,4 +712,26 @@ try {
   assert.deepEqual(errors,[],'Aucune exception dans le nouveau jeu');assert.deepEqual(failed,[],'Ressources manquantes dans le nouveau jeu');
  }finally{await nouveau.close();}
  console.log('Nouveau jeu : invocation, équipe, victoire, donjons, raids, forge, missions et équipement OK');
+ // Profil Noctiloom : pseudo et photo (ou initiale) viennent du module commun et suivent ses changements.
+ const compte=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  const p=await compte.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>{if(!sessionStorage.getItem('graine')){sessionStorage.setItem('graine','1');localStorage.setItem('noctiloom:profil',JSON.stringify({v:1,pseudo:'Lumi',couleur:'#ff7aa8',cree:1,maj:1,photo:''}));localStorage.setItem('dumpling-legends.profile.v1',JSON.stringify({name:'Local',coins:500,gems:300,owned:{bao:1},team:['bao']}));}});
+  await p.goto(baseURL);
+  await p.locator('#ecran-titre .appel').waitFor({state:'visible',timeout:30000});
+  await p.locator('#ecran-titre').click();
+  const joueur=p.locator('#ecran-village .joueur');
+  await joueur.waitFor({state:'visible',timeout:20000});
+  assert.equal((await joueur.locator('[data-nom]').textContent()).trim(),'Lumi','Pseudo Noctiloom affiché');
+  assert.equal(await joueur.locator('.avatar').getAttribute('data-source'),'initiale','Initiale sur la couleur du profil sans photo');
+  await p.evaluate(()=>NoctiloomProfil.enregistrer({pseudo:'Lumière',couleur:'#b78cff',photo:'data:image/jpeg;base64,'+btoa('photo')}));
+  await p.waitForFunction(()=>document.querySelector('#ecran-village .joueur [data-nom]')?.textContent==='Lumière',null,{timeout:5000});
+  assert.equal(await joueur.locator('.avatar').getAttribute('data-source'),'photo','Photo du compte affichée');
+  await joueur.click();
+  await p.locator('.carte-profil a[href="../#/profil"]').waitFor({state:'visible',timeout:5000});
+  assert.ok(await p.locator('#reglage-nom').isHidden(),'Nom local masqué quand le profil Noctiloom existe');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).name),'Local','Sauvegarde du jeu inchangée');
+  assert.deepEqual(errors,[],'Aucune exception avec un profil Noctiloom');
+ }finally{await compte.close();}
+ console.log('Profil Noctiloom : pseudo, initiale, photo et suivi des changements OK');
 } finally {await browser.close();}

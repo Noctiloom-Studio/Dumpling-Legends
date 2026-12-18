@@ -242,3 +242,36 @@
 .barre-boss.furie .pv{box-shadow:0 0 0 2px #ff6a4a,0 0 0 4px #1a0f27,0 0 16px #ff3a2a}
 .barre-boss.furie .phase{color:#ff8a6a}
 a.btn{text-decoration:none}
+
+/* Profil Noctiloom : photo du compte, ou initiale sur la couleur du profil */
+.avatar.initiale{background:var(--av,#35c6c9)}
+.avatar .lettre{font-family:var(--titre);font-size:1.35rem;line-height:1;color:#1d1026;text-shadow:0 1px 0 #ffffff88}
+.avatar img.photo{width:100%;height:100%;translate:0 0;object-position:50% 50%}
+.avatar.grand{width:58px;height:58px;flex:none}.avatar.grand .lettre{font-size:1.8rem}
+.carte-profil{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:14px;background:linear-gradient(90deg,#2a1a3ecc,#1a1029cc);box-shadow:inset 0 0 0 1.5px #c99a5c66}
+.carte-profil .txt{flex:1;min-width:0}
+.carte-profil strong{display:block;font-family:var(--titre);font-weight:400;font-size:1.1rem;color:#fff3d6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.carte-profil small{display:block;font-size:.72rem;color:#cdbfe6;line-height:1.25}
+.carte-profil .btn{flex:none;padding-inline:14px}
+
+/* Coffre d'expédition (village) */
+.coffre-garde{position:absolute;left:10px;bottom:calc(92px + var(--bas));z-index:3;width:74px;padding:4px 4px 6px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:auto;
+ background:linear-gradient(#2c1b40ee,#1a1029ee);box-shadow:0 0 0 1.5px #c99a5c,0 3px 0 #0b041488;color:var(--creme);font:inherit}
+.coffre-garde .ico-coffre{display:block;width:52px;height:52px;margin-top:-18px;filter:drop-shadow(0 3px 0 #0006)}
+.coffre-garde .ico-coffre .ico{width:100%;height:100%}
+.coffre-garde.plein .ico-coffre{animation:coffre-plein 1.6s ease-in-out infinite}
+@keyframes coffre-plein{0%,100%{rotate:0deg;scale:1}12%{rotate:-6deg;scale:1.06}24%{rotate:5deg}36%{rotate:0deg;scale:1}}
+.jauge-coffre{display:block;width:100%;height:7px;border-radius:4px;background:#0d0716;box-shadow:inset 0 0 0 1px #c99a5c66;overflow:hidden}
+.jauge-coffre i{display:block;height:100%;background:linear-gradient(90deg,#f0b84a,#ffe08a);border-radius:4px}
+.coffre-garde small{font-weight:800;font-size:.66rem;line-height:1;white-space:nowrap}
+.coffre-garde:active{translate:0 2px}
+#ecran-village:has(.guide) .coffre-garde{bottom:calc(196px + var(--bas))}
+@media (prefers-reduced-motion:reduce){.coffre-garde.plein .ico-coffre{animation:none}}
+.coffre-feuille{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.coffre-feuille>p{margin:0}
+.coffre-scene{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffe08a55,#ffe08a00 70%)}
+.coffre-scene .ico.grand{width:96px;height:96px}
+.coffre-feuille .jauge-p{width:100%}
+.gains-coffre{display:flex;gap:18px;justify-content:center;font-size:1.15rem}
+.gains-coffre .ico{width:28px;height:28px}
+.coffre-feuille .btn.large{min-width:200px}

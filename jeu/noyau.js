@@ -24,6 +24,7 @@ regles.donjons=createDungeons(regles.combat,invocation.normalize);
 regles.raids=createRaids(invocation.normalize);
 regles.forge=createForge(invocation.normalize,regles.equipement);
 regles.sauvegarde=createSaveTools(invocation.normalize);
+regles.coffre=createIdle(invocation.normalize);
 export const CLE_SAUVEGARDE=CLE;
 export const etat={profil:charger()};
 function charger(){try{return invocation.normalize(JSON.parse(localStorage.getItem(CLE)));}catch{return invocation.normalize(null);}}

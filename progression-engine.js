@@ -37,3 +37,28 @@ function createForge(normalize,gear){
  function upgrade(p,id,day=localMissionDay()){const next=normalize(p),q=quote(next,id);if(!q||!q.can)return {ok:false,error:'Niveau maximum ou ressources insuffisantes.'};next.coins-=q.coins;if(q.copies)next.inventory[id]-=q.copies;next.forgeLevels[id]=q.level+1;missionRecord(next,'forge',1,day);return {ok:true,next};}
  return {quote,upgrade};
 }
+// Coffre d'expédition : pendant l'absence du joueur, l'équipe ramène des pièces et quelques cristaux.
+// Le champ « idle » n'existe qu'une fois le coffre lancé : les sauvegardes et exports plus anciens restent valides.
+function normalizeIdle(p){const s=p.idle?.since;return Number.isSafeInteger(s)&&s>0?{idle:{since:s}}:{};}
+function createIdle(normalize){
+ const capHours=12,hour=3600000;
+ function rate(p){const n=Object.keys(p.campaign.clears).length;return {coins:60+n*20,gems:1+Math.floor(n/5)};}
+ function pending(p,now=Date.now()){
+  const r=rate(p),since=p.idle?.since;
+  if(!since)return {started:false,hours:0,coins:0,gems:0,full:false,rate:r,capHours};
+  const hours=Math.max(0,Math.min(capHours,(now-since)/hour));
+  return {started:true,hours,coins:Math.floor(r.coins*hours),gems:Math.floor(r.gems*hours),full:hours>=capHours,rate:r,capHours};
+ }
+ function start(p,now=Date.now()){if(p.idle?.since||!Number.isSafeInteger(now)||now<=0)return {ok:false,error:'Coffre déjà lancé.'};const next=normalize(p);next.idle={since:now};return {ok:true,next};}
+ function collect(p,now=Date.now()){
+  if(!Number.isSafeInteger(now)||now<=0)return {ok:false,error:'Heure invalide.'};
+  const next=normalize(p);
+  // Horloge reculée : le coffre repart de maintenant, sans rien donner.
+  if(!next.idle||now<next.idle.since){next.idle={since:now};return {ok:false,error:'Le coffre commence à se remplir.',next};}
+  const g=pending(next,now);
+  if(g.coins<1&&g.gems<1)return {ok:false,error:'Le coffre est encore vide.'};
+  next.coins+=g.coins;next.gems+=g.gems;next.idle={since:now};
+  return {ok:true,next,coins:g.coins,gems:g.gems,hours:g.hours};
+ }
+ return {capHours,rate,pending,start,collect};
+}

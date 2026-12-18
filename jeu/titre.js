@@ -47,8 +47,8 @@ declarerScene('titre',{
   }));
   // Entrée : le logo tombe et rebondit, les héros surgissent.
   logo.y=-300;logo.alpha=0;
-  animer(1100,t=>{logo.y=-300+(logo.cible+300)*t;logo.alpha=Math.min(1,t*3);},{ease:ease.outBounce,reel:true});
-  heros.forEach((h,i)=>{h.c.alpha=0;animer(520,t=>{h.c.alpha=t;h.c.pivot.y=-60*(1-t);},{ease:ease.outBack,delai:350+i*110,reel:true}).then(()=>h.ressort.pousser(-1.4));});
+  animer(1100,t=>{if(logo.destroyed)return;logo.y=-300+(logo.cible+300)*t;logo.alpha=Math.min(1,t*3);},{ease:ease.outBounce,reel:true});
+  heros.forEach((h,i)=>{h.c.alpha=0;animer(520,t=>{if(h.c.destroyed)return;h.c.alpha=t;h.c.pivot.y=-60*(1-t);},{ease:ease.outBack,delai:350+i*110,reel:true}).then(()=>{if(!h.c.destroyed)h.ressort.pousser(-1.4);});});
 
   let temps=0,prochainPetale=0,prochaineLanterne=0,prochainReflet=1.6;
   desabonner.push(chaqueImage((dt)=>{
@@ -56,7 +56,7 @@ declarerScene('titre',{
    if(rayons)rayons.time+=dt*.22;
    fond.scale.set(fond.base*(1.03+Math.sin(temps*.15)*.03));
    logo.rotation=Math.sin(temps*1.1)*.012;logo.pivot.y=Math.sin(temps*1.6)*4;
-   prochainReflet-=dt;if(prochainReflet<=0){prochainReflet=3.4;const l=image.width;animer(900,t=>{brillance.x=-l*.7+l*1.4*t;},{ease:ease.inOutCubic,reel:true});}
+   prochainReflet-=dt;if(prochainReflet<=0){prochainReflet=3.4;const l=image.width;animer(900,t=>{if(brillance.destroyed)return;brillance.x=-l*.7+l*1.4*t;},{ease:ease.inOutCubic,reel:true});}
    for(const h of heros){
     h.prochain-=dt;
     if(h.prochain<=0&&!h.saut){h.saut=.001;h.prochain=hasard(1.6,4.2);h.ressort.pousser(1.6);}

@@ -1,0 +1,853 @@
+{
+ "cadre": {
+  "l": 720,
+  "h": 1560,
+  "large": 1800,
+  "ysol": 440
+ },
+ "lanternes": {
+  "titre": "Esplanade des lanternes",
+  "ambiance": "petales",
+  "teinte": "#ffb070",
+  "fond": "#2a1650",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/lanternes/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "torii",
+    "src": "assets/arenes/lanternes/torii.webp",
+    "x": 630.0,
+    "y": 50,
+    "l": 540,
+    "h": 408,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/lanternes/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "toro-g",
+    "src": "assets/arenes/lanternes/toro-g.webp",
+    "x": 15,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "toro-d",
+    "src": "assets/arenes/lanternes/toro-d.webp",
+    "x": -133,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "cerisier",
+    "src": "assets/arenes/lanternes/cerisier.webp",
+    "x": -150,
+    "y": 30,
+    "l": 363,
+    "h": 1210,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "mat-d",
+    "src": "assets/arenes/lanternes/mat-d.webp",
+    "x": -129,
+    "y": 380,
+    "l": 122,
+    "h": 600,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "buisson-g",
+    "src": "assets/arenes/lanternes/buisson-g.webp",
+    "x": -58,
+    "y": 1414,
+    "l": 342,
+    "h": 176,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "buisson-d",
+    "src": "assets/arenes/lanternes/buisson-d.webp",
+    "x": -287,
+    "y": 1405,
+    "l": 332,
+    "h": 200,
+    "ancre": "droite",
+    "plan": "avant"
+   },
+   {
+    "nom": "branche",
+    "src": "assets/arenes/lanternes/branche.webp",
+    "x": -334,
+    "y": 58,
+    "l": 364,
+    "h": 190,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 900.0,
+    "y": 320.0,
+    "couleur": "#ffd27a",
+    "rayon": 220,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.6
+   },
+   {
+    "x": 74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -94.0,
+    "y": 486.0,
+    "couleur": "#ff7a3a",
+    "rayon": 90,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   }
+  ]
+ },
+ "brume": {
+  "titre": "Forêt des brumes",
+  "ambiance": "lucioles",
+  "teinte": "#d8ffd0",
+  "fond": "#3c7a8a",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/brume/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/brume/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "toro-g",
+    "src": "assets/arenes/brume/toro-g.webp",
+    "x": 15,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "toro-d",
+    "src": "assets/arenes/brume/toro-d.webp",
+    "x": -133,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "bambous-g",
+    "src": "assets/arenes/brume/bambous-g.webp",
+    "x": -90,
+    "y": -30,
+    "l": 246,
+    "h": 1150,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "bambous-d",
+    "src": "assets/arenes/brume/bambous-d.webp",
+    "x": -154,
+    "y": -60,
+    "l": 244,
+    "h": 1180,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "fougeres-g",
+    "src": "assets/arenes/brume/fougeres-g.webp",
+    "x": -45,
+    "y": 1446,
+    "l": 335,
+    "h": 138,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "fougeres-d",
+    "src": "assets/arenes/brume/fougeres-d.webp",
+    "x": -281,
+    "y": 1439,
+    "l": 331,
+    "h": 145,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": 900.0,
+    "y": 360.0,
+    "couleur": "#eafff0",
+    "rayon": 260,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.45
+   }
+  ]
+ },
+ "celeste": {
+  "titre": "Temple céleste",
+  "ambiance": "etoiles",
+  "teinte": "#d8e4ff",
+  "fond": "#2a3a8a",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/celeste/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/celeste/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "toro-g",
+    "src": "assets/arenes/celeste/toro-g.webp",
+    "x": 15,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "toro-d",
+    "src": "assets/arenes/celeste/toro-d.webp",
+    "x": -133,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "pilier-g",
+    "src": "assets/arenes/celeste/pilier-g.webp",
+    "x": -24,
+    "y": -91,
+    "l": 134,
+    "h": 971,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "pilier-d",
+    "src": "assets/arenes/celeste/pilier-d.webp",
+    "x": -110,
+    "y": -91,
+    "l": 134,
+    "h": 971,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "fleurs-g",
+    "src": "assets/arenes/celeste/fleurs-g.webp",
+    "x": -42,
+    "y": 1450,
+    "l": 321,
+    "h": 145,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "fleurs-d",
+    "src": "assets/arenes/celeste/fleurs-d.webp",
+    "x": -283,
+    "y": 1447,
+    "l": 331,
+    "h": 147,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 74.0,
+    "y": 334.0,
+    "couleur": "#ffe08a",
+    "rayon": 70,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -74.0,
+    "y": 334.0,
+    "couleur": "#ffe08a",
+    "rayon": 70,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": 900.0,
+    "y": 290.0,
+    "couleur": "#c8b4ff",
+    "rayon": 160,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.6
+   }
+  ]
+ },
+ "forge": {
+  "titre": "Forge des dragons",
+  "ambiance": "braises",
+  "teinte": "#ff9a4a",
+  "fond": "#120608",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/forge/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/forge/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "brasero-g",
+    "src": "assets/arenes/forge/brasero-g.webp",
+    "x": 21,
+    "y": 340,
+    "l": 98,
+    "h": 170,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "brasero-d",
+    "src": "assets/arenes/forge/brasero-d.webp",
+    "x": -119,
+    "y": 340,
+    "l": 98,
+    "h": 170,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "enclume-g",
+    "src": "assets/arenes/forge/enclume-g.webp",
+    "x": -31,
+    "y": 1439,
+    "l": 182,
+    "h": 104,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "cristaux-d",
+    "src": "assets/arenes/forge/cristaux-d.webp",
+    "x": -182,
+    "y": 1398,
+    "l": 144,
+    "h": 172,
+    "ancre": "droite",
+    "plan": "avant"
+   },
+   {
+    "nom": "lustre-d",
+    "src": "assets/arenes/forge/lustre-d.webp",
+    "x": -179,
+    "y": -60,
+    "l": 98,
+    "h": 420,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 900.0,
+    "y": 400.0,
+    "couleur": "#ff8a2a",
+    "rayon": 220,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.9
+   },
+   {
+    "x": 70.0,
+    "y": 390.0,
+    "couleur": "#ff8a2a",
+    "rayon": 110,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -70.0,
+    "y": 390.0,
+    "couleur": "#ff8a2a",
+    "rayon": 110,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -90.0,
+    "y": 1470.0,
+    "couleur": "#ff8a2a",
+    "rayon": 90,
+    "ancre": "droite",
+    "sorte": "lueur",
+    "force": 1.0
+   },
+   {
+    "x": -130.0,
+    "y": 270.0,
+    "couleur": "#ffa040",
+    "rayon": 100,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   }
+  ]
+ },
+ "jade": {
+  "titre": "Citadelle de jade",
+  "ambiance": "lucioles",
+  "teinte": "#a8ffcc",
+  "fond": "#1a4a6a",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/jade/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/jade/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "toro-g",
+    "src": "assets/arenes/jade/toro-g.webp",
+    "x": 15,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "toro-d",
+    "src": "assets/arenes/jade/toro-d.webp",
+    "x": -133,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "pin-g",
+    "src": "assets/arenes/jade/pin-g.webp",
+    "x": -170,
+    "y": -9,
+    "l": 328,
+    "h": 849,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "cristaux-d",
+    "src": "assets/arenes/jade/cristaux-d.webp",
+    "x": -157,
+    "y": 361,
+    "l": 168,
+    "h": 199,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "cristaux-g",
+    "src": "assets/arenes/jade/cristaux-g.webp",
+    "x": -40,
+    "y": 1402,
+    "l": 143,
+    "h": 158,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "buisson-d",
+    "src": "assets/arenes/jade/buisson-d.webp",
+    "x": -294,
+    "y": 1455,
+    "l": 334,
+    "h": 129,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -74.0,
+    "y": 334.0,
+    "couleur": "#ffb050",
+    "rayon": 70,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -90.0,
+    "y": 460.0,
+    "couleur": "#6affb0",
+    "rayon": 100,
+    "ancre": "droite",
+    "sorte": "lueur",
+    "force": 1.0
+   }
+  ]
+ },
+ "lune": {
+  "titre": "Sanctuaire de la lune",
+  "ambiance": "etoiles",
+  "teinte": "#c8b8ff",
+  "fond": "#0c0a2a",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/lune/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/lune/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "toro-g",
+    "src": "assets/arenes/lune/toro-g.webp",
+    "x": 15,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "toro-d",
+    "src": "assets/arenes/lune/toro-d.webp",
+    "x": -133,
+    "y": 259,
+    "l": 118,
+    "h": 221,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "pilier-g",
+    "src": "assets/arenes/lune/pilier-g.webp",
+    "x": -21,
+    "y": -91,
+    "l": 131,
+    "h": 971,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "pilier-d",
+    "src": "assets/arenes/lune/pilier-d.webp",
+    "x": -110,
+    "y": -91,
+    "l": 131,
+    "h": 971,
+    "ancre": "droite",
+    "plan": "decor"
+   },
+   {
+    "nom": "fleurs-g",
+    "src": "assets/arenes/lune/fleurs-g.webp",
+    "x": 1,
+    "y": 1441,
+    "l": 267,
+    "h": 157,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "fleurs-d",
+    "src": "assets/arenes/lune/fleurs-d.webp",
+    "x": -279,
+    "y": 1434,
+    "l": 246,
+    "h": 159,
+    "ancre": "droite",
+    "plan": "avant"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 1150.0,
+    "y": 170.0,
+    "couleur": "#c8b8ff",
+    "rayon": 260,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.7
+   },
+   {
+    "x": 74.0,
+    "y": 334.0,
+    "couleur": "#c8a8ff",
+    "rayon": 70,
+    "ancre": "gauche",
+    "sorte": "flamme",
+    "force": 1.0
+   },
+   {
+    "x": -74.0,
+    "y": 334.0,
+    "couleur": "#c8a8ff",
+    "rayon": 70,
+    "ancre": "droite",
+    "sorte": "flamme",
+    "force": 1.0
+   }
+  ]
+ },
+ "tresor": {
+  "titre": "Grotte au trésor",
+  "ambiance": "etincelles",
+  "teinte": "#ffd27a",
+  "fond": "#06040e",
+  "calques": [
+   {
+    "nom": "fond",
+    "src": "assets/arenes/tresor/fond.webp",
+    "x": 0,
+    "y": -80,
+    "l": 1800,
+    "h": 580,
+    "ancre": "centre",
+    "plan": "fond"
+   },
+   {
+    "nom": "sol",
+    "src": "assets/arenes/tresor/sol.webp",
+    "x": 0,
+    "y": 440,
+    "l": 1800,
+    "h": 1120,
+    "ancre": "centre",
+    "plan": "sol"
+   },
+   {
+    "nom": "coffre-g",
+    "src": "assets/arenes/tresor/coffre-g.webp",
+    "x": 7,
+    "y": 477,
+    "l": 136,
+    "h": 110,
+    "ancre": "gauche",
+    "plan": "decor"
+   },
+   {
+    "nom": "cristaux-g",
+    "src": "assets/arenes/tresor/cristaux-g.webp",
+    "x": -39,
+    "y": 1349,
+    "l": 176,
+    "h": 221,
+    "ancre": "gauche",
+    "plan": "avant"
+   },
+   {
+    "nom": "cristaux-d",
+    "src": "assets/arenes/tresor/cristaux-d.webp",
+    "x": -159,
+    "y": 1358,
+    "l": 179,
+    "h": 212,
+    "ancre": "droite",
+    "plan": "avant"
+   },
+   {
+    "nom": "pieces-d",
+    "src": "assets/arenes/tresor/pieces-d.webp",
+    "x": -241,
+    "y": 635,
+    "l": 242,
+    "h": 64,
+    "ancre": "droite",
+    "plan": "decor"
+   }
+  ],
+  "lumieres": [
+   {
+    "x": 900.0,
+    "y": 320.0,
+    "couleur": "#6ad8ff",
+    "rayon": 240,
+    "ancre": "centre",
+    "sorte": "soleil",
+    "force": 0.8
+   },
+   {
+    "x": 75.0,
+    "y": 510.0,
+    "couleur": "#ffd27a",
+    "rayon": 80,
+    "ancre": "gauche",
+    "sorte": "lueur",
+    "force": 1.0
+   },
+   {
+    "x": 70.0,
+    "y": 1440.0,
+    "couleur": "#c890ff",
+    "rayon": 110,
+    "ancre": "gauche",
+    "sorte": "lueur",
+    "force": 1.0
+   },
+   {
+    "x": -80.0,
+    "y": 1440.0,
+    "couleur": "#7ad8ff",
+    "rayon": 110,
+    "ancre": "droite",
+    "sorte": "lueur",
+    "force": 1.0
+   }
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import {jouer,jouerMusique} from './audio.js';
 import {icone} from './icones.js';
 import {ouvrirReglages} from './reglages.js';
 import {barreHaut,navBas,majBarreHaut,cadeauDisponible,volerVers,nombreMissionsPretes,forgePossible} from './hud.js';
+import {boutonCoffre} from './coffre.js';
 
 const IMG={l:1672,h:941};
 const ENSEIGNES=[
@@ -49,6 +50,7 @@ declarerScene('village',{
     el('button',{type:'button',class:'btn-rond','data-action':'cadeau','aria-label':'Cadeau du jour',html:icone('cadeau')+'<span>Cadeau</span>',onclick:()=>{jouer('tap');recupererCadeau();}}),
     el('button',{type:'button',class:'btn-rond','data-action':'missions','aria-label':'Missions',html:icone('missions')+'<span>Missions</span>',onclick:()=>{jouer('tap');allerA('missions');}}),
     el('button',{type:'button',class:'btn-rond','aria-label':'Réglages',html:icone('reglages')+'<span>Réglages</span>',onclick:()=>{jouer('tap');ouvrirReglages();}})),
+   boutonCoffre(),
    navBas('village'),
    ...[guide()].filter(Boolean)
   );
