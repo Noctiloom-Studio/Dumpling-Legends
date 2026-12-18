@@ -1,42 +1,57 @@
 // Éléments d'interface communs : barre du joueur, ressources, navigation du bas, gains qui s'envolent.
-import {$,$$,el,nombre,compter,etat,regles,jourLocal,herosParId,IMAGES_HEROS,allerA,animer,ease} from './noyau.js';
+import {$,$$,el,nombre,compter,etat,regles,jourLocal,herosParId,IMAGES_HEROS,allerA,animer,ease,sceneCourante} from './noyau.js';
 import {icone} from './icones.js';
 import {jouer} from './audio.js';
 import {ouvrirReglages} from './reglages.js';
 
 export const cadeauDisponible=()=>!(etat.profil.daily>=jourLocal());
 const chef=()=>{const p=etat.profil,id=p.team[0]||Object.keys(p.owned)[0]||'bao';return herosParId(id)?id:'bao';};
+export function nombreMissionsPretes(p=etat.profil){const m=regles.missions,j=jourLocal();return m.definitions.filter(d=>!m.claimed(p,d,j)&&m.progress(p,d,j)>=d.target).length;}
+export const invocationPossible=(p=etat.profil)=>p.gems>=regles.invocation.cost*10||cadeauDisponible();
+export const forgePossible=(p=etat.profil)=>regles.equipement.catalog.some(i=>regles.forge.quote(p,i.id)?.can);
 
 export function barreHaut(){
  const p=etat.profil;
+ const ressource=(cle,ic,titre,valeur,vers)=>el('span',{class:'ressource','data-ressource':cle,title:titre},
+  el('span',{html:icone(ic)}),el('span',{'data-valeur':valeur},nombre(valeur)),
+  el('button',{type:'button',class:'plus','aria-label':titre+' : en obtenir',onclick:()=>{jouer('tap');if(sceneCourante()!==vers)allerA(vers);}},'+'));
  return el('div',{class:'barre-haut'},
-  el('div',{class:'joueur'},el('span',{class:'avatar'},el('img',{src:IMAGES_HEROS(chef()),alt:'','data-avatar':''})),
-   el('span',{},el('b',{'data-nom':''},p.name),el('small',{},'Niveau ',el('span',{'data-niveau':''},p.level)))),
+  el('button',{type:'button',class:'joueur','aria-label':'Profil et réglages',onclick:()=>{jouer('tap');ouvrirReglages();}},
+   el('span',{class:'avatar'},el('img',{src:IMAGES_HEROS(chef()),alt:'','data-avatar':''})),
+   el('span',{},el('b',{'data-nom':''},p.name),el('small',{},'Puissance ',el('span',{'data-puissance-hud':''},nombre(regles.heros.teamPower(p)))))),
   el('div',{class:'ressources'},
-   el('span',{class:'ressource','data-ressource':'coins',title:'Pièces',html:icone('piece')+`<span data-valeur="${p.coins}">${nombre(p.coins)}</span>`}),
-   el('span',{class:'ressource','data-ressource':'gems',title:'Cristaux',html:icone('cristal')+`<span data-valeur="${p.gems}">${nombre(p.gems)}</span>`}))
+   ressource('coins','piece','Pièces',p.coins,'modes'),
+   ressource('gems','cristal','Cristaux',p.gems,'invocation'))
  );
 }
 export function majBarreHaut(){
  const p=etat.profil;
- for(const n of $$('[data-ressource=coins] span'))compter(n,p.coins);
- for(const n of $$('[data-ressource=gems] span'))compter(n,p.gems);
+ for(const n of $$('[data-ressource=coins] [data-valeur]'))compter(n,p.coins);
+ for(const n of $$('[data-ressource=gems] [data-valeur]'))compter(n,p.gems);
  for(const n of $$('[data-nom]'))n.textContent=p.name;
  for(const n of $$('[data-avatar]'))n.src=IMAGES_HEROS(chef());
+ for(const n of $$('[data-puissance-hud]'))n.textContent=nombre(regles.heros.teamPower(p));
+ majPastillesNav();
 }
 
 export function navBas(actif){
- const onglet=(id,texte,ic,action)=>el('button',{type:'button',class:'onglet','data-onglet':id,'aria-current':actif===id?'page':null,html:icone(ic)+`<span>${texte}</span>`,onclick:()=>{jouer('tap');action();}});
- const assez=etat.profil.gems>=regles.invocation.cost*10||cadeauDisponible();
- const inv=onglet('invocation','Invocation','invocation',()=>allerA('invocation'));
- if(assez)inv.append(el('i',{class:'pastille','aria-hidden':'true'}));
- return el('nav',{class:'nav-bas','aria-label':'Navigation'},
-  onglet('heros','Héros','heros',()=>allerA('heros')),
-  onglet('equipe','Équipe','equipe',()=>allerA('heros',{onglet:'equipe'})),
-  el('button',{type:'button',class:'onglet aventure','data-onglet':'aventure',onclick:()=>{jouer('ouvrir');allerA('campagne');}},el('span',{class:'disque',html:icone('aventure')}),el('span',{},'Aventure')),
-  inv,
-  onglet('menu','Réglages','reglages',()=>ouvrirReglages())
+ const onglet=(id,texte,ic,vers)=>el('button',{type:'button',class:'onglet','data-onglet':id,'aria-current':actif===id?'page':null,html:icone(ic)+`<span>${texte}</span>`,onclick:()=>{jouer('tap');if(sceneCourante()!==vers||actif!==id)allerA(vers);}});
+ const nav=el('nav',{class:'nav-bas','aria-label':'Navigation'},
+  onglet('heros','Héros','heros','heros'),
+  onglet('sac','Sac','sac','sac'),
+  el('button',{type:'button',class:'onglet aventure','data-onglet':'aventure','aria-current':actif==='aventure'?'page':null,onclick:()=>{jouer('ouvrir');allerA('modes');}},el('span',{class:'disque',html:icone('aventure')}),el('span',{},'Combats')),
+  onglet('invocation','Invocation','invocation','invocation'),
+  onglet('missions','Missions','missions','missions')
  );
+ setTimeout(majPastillesNav,0);
+ return nav;
+}
+export function majPastillesNav(){
+ const etats={invocation:invocationPossible(),missions:nombreMissionsPretes()>0,sac:forgePossible()};
+ for(const n of $$('.nav-bas .onglet[data-onglet]')){
+  const actif=etats[n.dataset.onglet],p=n.querySelector(':scope>.pastille');
+  if(actif&&!p)n.append(el('i',{class:'pastille','aria-hidden':'true'}));else if(!actif&&p)p.remove();
+ }
 }
 
 // Des pictogrammes jaillissent d'un point et filent vers le compteur correspondant.

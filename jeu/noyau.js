@@ -20,6 +20,11 @@ export const regles={
  missions:createMissions(invocation.normalize)
 };
 regles.campagne=createCampaign(regles.combat,invocation.normalize);
+regles.donjons=createDungeons(regles.combat,invocation.normalize);
+regles.raids=createRaids(invocation.normalize);
+regles.forge=createForge(invocation.normalize,regles.equipement);
+regles.sauvegarde=createSaveTools(invocation.normalize);
+export const CLE_SAUVEGARDE=CLE;
 export const etat={profil:charger()};
 function charger(){try{return invocation.normalize(JSON.parse(localStorage.getItem(CLE)));}catch{return invocation.normalize(null);}}
 export function enregistrer(suivant){
@@ -34,6 +39,7 @@ export const IMAGES_ENNEMIS={bandit:'assets/enemies/bandit.webp',wisp:'assets/en
 export function imageUnite(h){
  if(herosParId(h.id))return IMAGES_HEROS(h.id);
  const boss=/^boss(\d+)/.exec(h.id||'');if(boss)return IMAGES_ENNEMIS['boss'+boss[1]]||IMAGES_ENNEMIS.boss10;
+ const raid=/^raid-(.+)$/.exec(h.id||'');if(raid)return 'assets/raids/'+raid[1]+'.webp';
  for(const k of ['bandit','wisp','scout','shade','herbalist'])if(h.name&&regles.combat.enemies.find(e=>e.id===k&&e.name===h.name))return IMAGES_ENNEMIS[k];
  const base=regles.combat.enemies.find(e=>(h.id||'').includes(e.id)||e.role===h.role&&e.element===h.element);
  return IMAGES_ENNEMIS[base?.id]||IMAGES_ENNEMIS.bandit;
@@ -51,6 +57,8 @@ export const ELEMENTS={
 };
 export const RARETES={R:{couleur:0x5fb4ff,css:'#5fb4ff',etoiles:3},SR:{couleur:0xc07aff,css:'#c07aff',etoiles:4},SSR:{couleur:0xffc94a,css:'#ffc94a',etoiles:5}};
 export const elementDe=h=>ELEMENTS[h?.element]||ELEMENTS.Terre;
+// Unité « boss » : boss de campagne, colosse de raid ou maître de donjon.
+export const estBoss=h=>/^(boss|raid-)/.test(h?.id||'')||/^Maître /.test(h?.name||'');
 
 /* ---------------- Mise en page ---------------- */
 // Le jeu est composé en colonne portrait ; les décors couvrent toute la fenêtre.

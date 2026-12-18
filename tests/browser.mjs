@@ -649,7 +649,7 @@ try {
   assert.equal(await p.locator('#rendu').count(),1,'Rendu PixiJS présent');
   await p.locator('#ecran-titre').click();
   await p.locator('#ecran-village .onglet.aventure').waitFor({state:'visible',timeout:20000});
-  assert.equal(await p.locator('#ecran-village [data-enseigne]').count(),7,'Enseignes du village');
+  assert.equal(await p.locator('#ecran-village [data-enseigne]').count(),9,'Enseignes du village');
   await p.locator('.onglet[data-onglet=invocation]').click();
   await p.locator('[data-tirage="10"]').waitFor({state:'visible',timeout:20000});
   await p.locator('[data-tirage="10"]').click();
@@ -660,14 +660,47 @@ try {
   await p.locator('#ecran-invocation .entete .btn-rond').click({timeout:20000});
   await p.locator('#ecran-village .onglet.aventure').waitFor({state:'visible',timeout:20000});
   await p.locator('#ecran-village .onglet.aventure').click();
-  await p.locator('#ecran-campagne .fiche-etape .btn-or').click({timeout:20000});
+  await p.locator('#ecran-modes .mode[data-mode=campagne]').click({timeout:20000});
+  await p.locator('#ecran-campagne [data-action=combattre]').click({timeout:20000});
   await p.locator('#ecran-combat .portrait').first().waitFor({state:'visible',timeout:20000});
   await p.locator('[data-vitesse]').click();await p.locator('[data-vitesse]').click();
   await p.locator('#ecran-combat .resultat').waitFor({state:'visible',timeout:90000});
   const profil=await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));
   assert.ok(profil.campaign.clears[1]>=1,'Première victoire enregistrée');
   assert.ok(await p.evaluate(()=>{try{createSummonEngine().normalize(JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));return true;}catch{return false;}}),'Sauvegarde lisible par les moteurs');
+  // Écrans de la base du jeu : héros et équipement, sac et forge, missions, donjons, raids, réglages.
+  const visible=sel=>p.locator(sel+':visible').first();
+  await visible('#ecran-combat .resultat [data-action]').waitFor({timeout:20000});
+  await visible('#ecran-combat .resultat .btn-laque').click();
+  await visible('#ecran-campagne .etape').waitFor({timeout:20000});
+  await p.evaluate(()=>{});
+  await visible('#ecran-campagne .entete .btn-rond').click();
+  await visible('#ecran-modes .mode[data-mode=donjons]').click({timeout:20000});
+  await visible('#ecran-donjons .lieu[data-lieu=forge]').click({timeout:20000});
+  await visible('#ecran-donjons [data-action=combattre]').waitFor({timeout:10000});
+  assert.equal(await p.locator('#ecran-donjons .niveaux button').count(),5,'Cinq difficultés de donjon');
+  await visible('#ecran-donjons > .btn-rond').click();
+  await visible('#ecran-modes .mode[data-mode=raids]').click({timeout:20000});
+  await visible('#ecran-raids .lieu[data-lieu=turtle]').click({timeout:20000});
+  assert.match(await p.locator('#ecran-raids .mecanique').textContent(),/Carapace ancestrale/,'Mécanique du raid annoncée');
+  await visible('#ecran-raids > .btn-rond').click();
+  await visible('.onglet[data-onglet=sac]').click({timeout:20000});
+  await visible('#ecran-sac .carte-o[data-objet=bamboo-blade]').click({timeout:20000});
+  await visible('[data-action=forger]').click({timeout:10000});
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).forgeLevels['bamboo-blade']===1,null,{timeout:10000});
+  await visible('.feuille-m .fermer').click();
+  await visible('.onglet[data-onglet=missions]').click({timeout:20000});
+  await visible('#ecran-missions .mission').waitFor({timeout:20000});
+  assert.ok(await p.locator('#ecran-missions .mission').count()>=5,'Missions affichées');
+  await visible('.onglet[data-onglet=heros]').click({timeout:20000});
+  const premier=await p.evaluate(()=>JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).team[0]);
+  await visible('#ecran-heros .carte-h[data-heros="'+premier+'"]').click({timeout:20000});
+  await p.locator('#ecran-heros .fiche .onglets button').nth(1).click({timeout:10000});
+  await p.locator('#ecran-heros .slot-eq .carte-o').first().click();
+  const equiper=p.locator('.feuille-m .btn-or:visible').first();
+  if(await equiper.count()){await equiper.click();await p.waitForFunction(id=>Object.keys(JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')).equipped[id]||{}).length>0,premier,{timeout:10000});}
+  assert.ok(await p.evaluate(()=>{try{const v=createSummonEngine().normalize(JSON.parse(localStorage.getItem('dumpling-legends.profile.v1')));return v.inventory&&v.missions&&v.campaign;}catch{return false;}}),'Sauvegarde toujours valide après forge et équipement');
   assert.deepEqual(errors,[],'Aucune exception dans le nouveau jeu');assert.deepEqual(failed,[],'Ressources manquantes dans le nouveau jeu');
  }finally{await nouveau.close();}
- console.log('Nouveau jeu : invocation, équipe et première victoire OK');
+ console.log('Nouveau jeu : invocation, équipe, victoire, donjons, raids, forge, missions et équipement OK');
 } finally {await browser.close();}

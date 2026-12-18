@@ -3,6 +3,7 @@ import {declarerScene,allerA,$,el,nombre,etat,regles,herosParId,IMAGES_HEROS,ima
 import {jouer,jouerMusique} from './audio.js';
 import {icone} from './icones.js';
 import {majBarreHaut} from './hud.js';
+import {ficheCombat,gain,gainObjet} from './ui.js';
 
 const BANDEAUX=['assets/ui/adventure-lanterns-illustration.webp','assets/ui/adventure-mist-illustration.webp','assets/ui/adventure-celestial-illustration.webp'];
 const POSITIONS=[50,72,30,66,34,70,30,64,40,50];
@@ -50,7 +51,7 @@ function dessiner(){
  $('#ecran-campagne').replaceChildren(
   el('div',{class:'bandeau-chapitre',style:{backgroundImage:`url(${BANDEAUX[chapitre-1]})`}}),
   el('div',{class:'entete'},
-   el('button',{type:'button',class:'btn-rond','aria-label':'Retour au village',html:icone('retour'),onclick:()=>{jouer('tap');allerA('village');}}),
+   el('button',{type:'button',class:'btn-rond','aria-label':'Retour aux combats',html:icone('retour'),onclick:()=>{jouer('tap');allerA('modes');}}),
    el('div',{class:'ressources'},el('span',{class:'ressource',html:icone('etoile')+`<span>${etoilesTotal} / 90</span>`}))),
   el('div',{class:'titre-chapitre'},el('small',{class:'contour'},'Chapitre '+chapitre),el('strong',{class:'titre-or'},ch.name)),
   el('div',{class:'onglets-chapitres'},...[1,2,3].map(n=>el('button',{type:'button','aria-pressed':n===chapitre?'true':'false',disabled:!regles.campagne.unlocked(p,(n-1)*10+1)||null,onclick:()=>{jouer('tap');chapitre=n;choisie=regles.campagne.stages.find(s=>s.chapter===n&&regles.campagne.unlocked(p,s.id)&&!p.campaign.clears[s.id])?.id||(n-1)*10+1;dessiner();}},'Chapitre '+n))),
@@ -64,22 +65,13 @@ function dessiner(){
 function fiche(){
  const p=etat.profil,c=regles.campagne,s=c.get(choisie);
  if(!s||!c.unlocked(p,s.id))return null;
- const premiere=!p.campaign.clears[s.id],ennemis=c.enemies(s.id);
- const nous=puissanceEquipe(p),eux=puissanceAdverse(s.id);
- const gains=[
-  el('span',{class:'gain',html:icone('piece')+'+'+nombre(s.repeat.coins+(premiere?s.first.coins:0))}),
-  premiere&&s.first.gems?el('span',{class:'gain',html:icone('cristal')+'+'+s.first.gems+' <small>1re victoire</small>'}):null,
-  el('span',{class:'gain',html:icone('epee')+'Équipement'})
- ];
- const sansEquipe=!p.team.length;
- return el('div',{class:'feuille panneau fiche-etape'},
-  el('h3',{class:'titre-or'},s.name),
-  el('p',{class:'meta'},`Chapitre ${s.chapter} · Niveau ${s.level}${s.boss?' · Boss':''} · ${premiere?'Première victoire à obtenir':'Déjà terminé'}`),
-  el('div',{class:'adversaires'},...ennemis.map((h,i)=>el('img',{src:imageUnite(h),alt:h.name,class:s.boss&&i===0?'boss':null,title:h.name}))),
-  el('div',{class:'gains'},...gains),
-  el('div',{class:'puissance',html:`${icone('heros')} Ton équipe <b>${nombre(nous)}</b> &nbsp;·&nbsp; Adversaires <b style="color:${eux>nous*1.15?'#ff8a7a':eux>nous*.85?'#ffd85e':'#9cf58a'}">${nombre(eux)}</b>`}),
-  el('div',{class:'ligne-actions'},
-   el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');allerA('heros',{onglet:'equipe'});}},'Équipe'),
-   el('button',{type:'button',class:'btn btn-or',disabled:sansEquipe||null,onclick:()=>{jouer('ouvrir');allerA('combat',{etape:s.id});}},sansEquipe?'Forme ton équipe':'Combattre'))
- );
+ const premiere=!p.campaign.clears[s.id];
+ return ficheCombat({
+  titre:s.name,
+  meta:`Chapitre ${s.chapter} · ${s.chapter}-${s.level}${s.boss?' · Boss':''} · ${premiere?'Première victoire à obtenir':'Déjà terminé'}`,
+  ennemis:c.enemies(s.id),boss:s.boss,
+  gains:[gain('piece','+'+nombre(s.repeat.coins+(premiere?s.first.coins:0))),premiere&&s.first.gems?gain('cristal','+'+s.first.gems,'1re victoire'):null,gainObjet(regles.equipement.drop(s.id,premiere))],
+  lancer:()=>allerA('combat',{mode:'campagne',etape:s.id}),
+  retour:()=>allerA('heros',{onglet:'equipe'})
+ });
 }

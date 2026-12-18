@@ -3,7 +3,7 @@ import {PIXI,app,couches,vue,surRedim,texture,tex,Particules,animer,ease,Ressort
 import {jouer,jouerMusique} from './audio.js';
 import {icone} from './icones.js';
 import {ouvrirReglages} from './reglages.js';
-import {barreHaut,navBas,majBarreHaut,cadeauDisponible,volerVers} from './hud.js';
+import {barreHaut,navBas,majBarreHaut,cadeauDisponible,volerVers,nombreMissionsPretes,forgePossible} from './hud.js';
 
 const IMG={l:1672,h:941};
 const ENSEIGNES=[
@@ -12,8 +12,10 @@ const ENSEIGNES=[
  {id:'heros',x:330,y:350,texte:'Héros',icone:'heros',action:()=>allerA('heros')},
  {id:'equipe',x:705,y:545,texte:'Équipe',icone:'equipe',action:()=>allerA('heros',{onglet:'equipe'})},
  {id:'cadeau',x:1590,y:545,texte:'Panier du jour',icone:'cadeau',action:()=>recupererCadeau()},
- {id:'donjons',x:400,y:665,texte:'Donjons',icone:'donjon',bientot:true},
- {id:'raids',x:1290,y:150,texte:'Raids',icone:'raid',bientot:true}
+ {id:'donjons',x:400,y:665,texte:'Donjons',icone:'donjon',action:()=>allerA('donjons')},
+ {id:'raids',x:1290,y:150,texte:'Raids',icone:'raid',action:()=>allerA('raids')},
+ {id:'forge',x:190,y:520,texte:'Forge',icone:'epee',action:()=>allerA('sac')},
+ {id:'missions',x:1235,y:470,texte:'Missions',icone:'missions',action:()=>allerA('missions')}
 ];
 const LANTERNES=[[190,300,1.2],[335,255,1],[1410,500,1.2],[1478,625,.9],[598,790,1],[1228,795,1],[888,628,.7],[1100,628,.7],[452,500,.6],[322,485,.6],[615,590,.5],[1255,580,.5]];
 const REPLIQUES={Gardien:['Je vous protégerai !','Derrière mon bouclier !'],Soigneur:['Un petit soin ?','Tout le monde va bien ?'],Assassin:['…Silence.','Je suis déjà derrière toi.'],Archer:['En plein dans le mille !','Une flèche, une victoire !'],Mage:['Flammes et vapeur !','Ma magie est prête !'],Combattant:['À l’aventure !','On y va ?']};
@@ -45,6 +47,7 @@ declarerScene('village',{
    barreHaut(),
    el('div',{class:'cote'},
     el('button',{type:'button',class:'btn-rond','data-action':'cadeau','aria-label':'Cadeau du jour',html:icone('cadeau')+'<span>Cadeau</span>',onclick:()=>{jouer('tap');recupererCadeau();}}),
+    el('button',{type:'button',class:'btn-rond','data-action':'missions','aria-label':'Missions',html:icone('missions')+'<span>Missions</span>',onclick:()=>{jouer('tap');allerA('missions');}}),
     el('button',{type:'button',class:'btn-rond','aria-label':'Réglages',html:icone('reglages')+'<span>Réglages</span>',onclick:()=>{jouer('tap');ouvrirReglages();}})),
    navBas('village'),
    ...[guide()].filter(Boolean)
@@ -150,6 +153,9 @@ function majPastilles(){
  for(const sel of ['[data-action=cadeau]','[data-enseigne=cadeau] .plaque']){const n=$('#ecran-village '+sel);if(!n)continue;const p=n.querySelector(':scope>.pastille');if(dispo&&!p)n.append(el('i',{class:'pastille','aria-hidden':'true'}));else if(!dispo&&p)p.remove();}
  const inv=$('#ecran-village [data-enseigne=invocation] .plaque');
  if(inv){const assez=etat.profil.gems>=regles.invocation.cost*10,p=inv.querySelector(':scope>.pastille');if(assez&&!p)inv.append(el('i',{class:'pastille','aria-hidden':'true'}));else if(!assez&&p)p.remove();}
+ const pretes=nombreMissionsPretes()>0;
+ for(const sel of ['[data-action=missions]','[data-enseigne=missions] .plaque']){const n=$('#ecran-village '+sel);if(!n)continue;const p=n.querySelector(':scope>.pastille');if(pretes&&!p)n.append(el('i',{class:'pastille','aria-hidden':'true'}));else if(!pretes&&p)p.remove();}
+ const fo=$('#ecran-village [data-enseigne=forge] .plaque');if(fo){const ok=forgePossible(),p=fo.querySelector(':scope>.pastille');if(ok&&!p)fo.append(el('i',{class:'pastille','aria-hidden':'true'}));else if(!ok&&p)p.remove();}
 }
 function recupererCadeau(){
  const r=regles.invocation.claim(etat.profil,jourLocal());

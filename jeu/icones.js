@@ -18,6 +18,7 @@ const D={
  fleche:`<path d="M9 6l11 10L9 26" stroke="#41191f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
  etoile:`<path d="M16 3l3.8 8.2 8.9 1-6.6 6.1 1.8 8.8L16 22.7 8.1 27.1l1.8-8.8L3.3 12.2l8.9-1z" fill="#ffd85e" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>`,
  donjon:`<path d="M4 28V14l12-9 12 9v14z" fill="#5a4a7a" stroke="${C}" stroke-width="2" stroke-linejoin="round"/><path d="M11 28v-7a5 5 0 0 1 10 0v7z" fill="#2a1436"/><circle cx="16" cy="22" r="2" fill="#7fe0ff"/>`,
+ sac:`<path d="M11 8c0-4 10-4 10 0" fill="none" stroke="${C}" stroke-width="2.4"/><path d="M6 13c0-4 3-6 10-6s10 2 10 6l-1 12c0 3-3 4-9 4s-9-1-9-4z" fill="#c98a4a" stroke="${C}" stroke-width="2" stroke-linejoin="round"/><path d="M6 14h20" stroke="${C}" stroke-width="2"/><rect x="13" y="12" width="6" height="5" rx="1" fill="#ffcf5a" stroke="${C}" stroke-width="1.6"/><path d="M9 20q7 3 14 0" stroke="#8a5a3a" stroke-width="1.6" fill="none"/>`,
  raid:`<path d="M4 9l5 3 3-7 4 6 4-6 3 7 5-3-3 17H7z" fill="#d9483b" stroke="${C}" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18" r="2" fill="#ffcf5a"/><circle cx="20" cy="18" r="2" fill="#ffcf5a"/>`
 };
 export function icone(nom,classe='ico'){return `<svg class="${classe}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${D[nom]||''}</svg>`;}

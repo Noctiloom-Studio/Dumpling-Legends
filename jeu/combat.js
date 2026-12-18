@@ -1,24 +1,51 @@
 // Champ de bataille : les règles restent celles de battle-engine.js ; cette scène les met en scène.
 // Les ultimes se déclenchent en touchant un portrait chargé (ou automatiquement en mode AUTO).
-import {PIXI,FILTRES,couches,vue,surRedim,texture,tex,Particules,animer,attendre,ease,Ressort,hasard,choisir,chaqueImage,horloge,declarerScene,allerA,$,el,nombre,toast,etat,regles,enregistrer,herosParId,IMAGES_HEROS,imageUnite,elementDe,ELEMENTS} from './noyau.js';
+import {PIXI,FILTRES,couches,vue,surRedim,texture,tex,Particules,animer,attendre,ease,Ressort,hasard,choisir,chaqueImage,horloge,declarerScene,allerA,$,el,nombre,toast,etat,regles,enregistrer,herosParId,IMAGES_HEROS,imageUnite,elementDe,ELEMENTS,estBoss} from './noyau.js';
 import {jouer,jouerMusique} from './audio.js';
 import {icone} from './icones.js';
 import {prochaineEtape} from './campagne.js';
+import {FONDS_DONJONS,FONDS_RAIDS} from './donjons.js';
 
-const CORPS=new Set(['Gardien','Combattant','Assassin']);
+const CORPS=new Set(['Gardien','Combattant','Assassin','Boss']);
+const MECANIQUES={flame:'Tempête de cendres',shell:'Carapace ancestrale',drain:'Éclipse'};
 const COMPETENCES={Gardien:'Rempart',Soigneur:'Souffle vital',Assassin:'Frappe furtive',Archer:'Flèche précise',Mage:'Éclat arcanique',Combattant:'Assaut'};
 const BANDEAUX=['assets/ui/adventure-lanterns-illustration.webp','assets/ui/adventure-mist-illustration.webp','assets/ui/adventure-celestial-illustration.webp'];
+export const enCombat=()=>!!b;
 
 // Accès en lecture pour les tests automatisés (aucune règle modifiable par ce biais).
 globalThis.dumplingTest=Object.freeze({combat:()=>b});
-let racine,decor,terrain,sol,effets,textes,surCouche,onde,b,etape,unites=new Map(),vitesse=1,auto=false,pause=false,file=[],degats=new Map(),jeton=0,secousse=0,desabonner=[],chapitreCourant=1,ambiance;
+let racine,decor,terrain,sol,effets,textes,surCouche,onde,b,rencontre,params0,unites=new Map(),vitesse=1,auto=false,pause=false,file=[],degats=new Map(),jeton=0,secousse=0,desabonner=[],ambiance;
+
+// Une rencontre décrit ce qui change d'un mode à l'autre : adversaires, décor, règlement, suite.
+function creerRencontre(p){
+ if(p.mode==='donjon'){
+  const d=regles.donjons.get(p.id,p.niveau);
+  return {titre:d.name,sous:'Donjon · '+d.difficulty,fond:FONDS_DONJONS[p.id],ambiance:{forge:'braises',jade:'lucioles',moon:'etoiles',treasure:'etincelles'}[p.id],mission:'dungeon',
+   ennemis:regles.donjons.enemies(p.id,p.niveau),regler:(pr,bt)=>regles.donjons.settle(pr,p.id,p.niveau,bt),
+   suivante:()=>p.niveau<5&&regles.donjons.unlocked(etat.profil,p.id,p.niveau+1)?{...p,niveau:p.niveau+1}:null,
+   carte:q=>allerA('donjons',{id:p.id,niveau:(q||p).niveau})};
+ }
+ if(p.mode==='raid'){
+  const d=regles.raids.get(p.id,p.niveau);
+  return {titre:d.name,sous:'Raid · '+d.difficulty,fond:FONDS_RAIDS[p.id],ambiance:{oni:'braises',turtle:'lucioles','moon-dragon':'etoiles'}[p.id],mission:'raid',raid:true,
+   ennemis:regles.raids.enemies(p.id,p.niveau),regler:(pr,bt)=>regles.raids.settle(pr,p.id,p.niveau,bt),
+   suivante:()=>p.niveau<3&&regles.raids.unlocked(etat.profil,p.id,p.niveau+1)?{...p,niveau:p.niveau+1}:null,
+   carte:q=>allerA('raids',{id:p.id,niveau:(q||p).niveau})};
+ }
+ const e=regles.campagne.get(p.etape);
+ return {titre:e.name,sous:`Chapitre ${e.chapter} · ${e.chapter}-${e.level}`,fond:BANDEAUX[e.chapter-1],ambiance:['petales','lucioles','etoiles'][e.chapter-1],
+  ennemis:regles.campagne.enemies(e.id),regler:(pr,bt)=>regles.campagne.settle(pr,e.id,bt),
+  suivante:()=>{const n=regles.campagne.get(e.id+1);return n&&regles.campagne.unlocked(etat.profil,n.id)?{mode:'campagne',etape:n.id}:null;},
+  carte:q=>allerA('campagne',{etape:(q||{etape:e.id}).etape})};
+}
 
 declarerScene('combat',{
- async entrer({etape:id}){
-  etape=regles.campagne.get(id);chapitreCourant=etape.chapter;
+ async entrer(params){
+  params0=params.mode?params:{mode:'campagne',etape:params.etape};
+  rencontre=creerRencontre(params0);
   const p=etat.profil;
   const equipe=p.team.map(h=>({hero:herosParId(h),stats:regles.heros.stats(h,p)}));
-  b=regles.combat.start(equipe,regles.campagne.enemies(id));b.auto=false;
+  b=regles.combat.start(equipe,rencontre.ennemis);b.auto=false;
   file=[];degats=new Map();pause=false;secousse=0;horloge.echelle=vitesse;
   jouerMusique('combat');
   racine=new PIXI.Container();couches.scene.addChild(racine);
@@ -57,7 +84,7 @@ function toileDegrade(arrets){const c=document.createElement('canvas');c.width=4
 function construireDecor(){
  if(decor.isCachedAsTexture)decor.cacheAsTexture(false);
  decor.removeChildren().forEach(c=>c.destroy());sol.removeChildren().forEach(c=>c.destroy());
- const {W,H}=vue,horizon=H*.36,t=texture(BANDEAUX[chapitreCourant-1]);
+ const {W,H}=vue,horizon=H*.36,t=texture(rencontre.fond);
  const s=Math.max(W/t.width,(H*.44)/t.height);
  const ciel=new PIXI.Sprite(t);ciel.anchor.set(.5,1);ciel.scale.set(s);ciel.position.set(W/2,horizon+H*.06);
  const reflet=new PIXI.Sprite(t);reflet.anchor.set(.5,1);reflet.scale.set(s,-s*.75);reflet.position.set(W/2,horizon+H*.06);reflet.alpha=.32;reflet.tint=0x9a80c8;
@@ -75,8 +102,11 @@ function construireDecor(){
 }
 function emettreAmbiance(){
  const {W,H}=vue;
- if(chapitreCourant===1)ambiance.emettre({x:hasard(-40,W),y:-10,n:1,texture:tex.petale,couleurs:[0xffffff,0xffd6ea],vitesse:[40,70],angle:[.9,1.3],vie:[H/55,H/40],taille:[.35,.7],frottement:1,additif:false,retrecir:false,alpha:.8,boucle:p=>{p.vx=45+Math.sin(p.t*1.6+p.k*9)*35;p.s.scale.y=p.k*Math.abs(Math.sin(p.t*3+p.k*5));}});
- else if(chapitreCourant===2)ambiance.emettre({x:hasard(0,W),y:hasard(H*.35,H*.9),n:1,texture:tex.point,couleurs:[0xd8ff8a,0x9ff0ff],vitesse:[5,15],vie:[2,4],taille:[.25,.45],frottement:1,retrecir:false,boucle:(p,k,d)=>{p.vx+=Math.sin(p.t*2+p.k*40)*16*d;p.vy+=Math.cos(p.t*1.6+p.k*30)*16*d;p.s.alpha=Math.sin(Math.PI*k)*.8;}});
+ const a=rencontre.ambiance;
+ if(a==='braises')ambiance.emettre({x:hasard(0,W),y:H*hasard(.6,1),n:1,texture:tex.point,couleurs:[0xffb347,0xff7a3d,0xffe08a],vitesse:[30,70],angle:[-1.9,-1.25],vie:[2,3.5],taille:[.2,.4],frottement:1,retrecir:true,boucle:(p,k,d)=>{p.vx+=Math.sin(p.t*3+p.k*30)*30*d;}});
+ else if(a==='etincelles')ambiance.emettre({x:hasard(0,W),y:hasard(H*.3,H*.9),n:1,texture:tex.etincelle,couleurs:[0xffe08a,0xffffff],vitesse:[0,6],vie:[.8,1.6],taille:[.1,.25],frottement:1,retrecir:false,boucle:(p,k)=>{p.s.alpha=Math.sin(Math.PI*k);}});
+ else if(a==='petales')ambiance.emettre({x:hasard(-40,W),y:-10,n:1,texture:tex.petale,couleurs:[0xffffff,0xffd6ea],vitesse:[40,70],angle:[.9,1.3],vie:[H/55,H/40],taille:[.35,.7],frottement:1,additif:false,retrecir:false,alpha:.8,boucle:p=>{p.vx=45+Math.sin(p.t*1.6+p.k*9)*35;p.s.scale.y=p.k*Math.abs(Math.sin(p.t*3+p.k*5));}});
+ else if(a==='lucioles')ambiance.emettre({x:hasard(0,W),y:hasard(H*.35,H*.9),n:1,texture:tex.point,couleurs:[0xd8ff8a,0x9ff0ff],vitesse:[5,15],vie:[2,4],taille:[.25,.45],frottement:1,retrecir:false,boucle:(p,k,d)=>{p.vx+=Math.sin(p.t*2+p.k*40)*16*d;p.vy+=Math.cos(p.t*1.6+p.k*30)*16*d;p.s.alpha=Math.sin(Math.PI*k)*.8;}});
  else ambiance.emettre({x:hasard(0,W),y:hasard(H*.2,H*.9),n:1,texture:tex.etincelle,couleurs:[0xffffff,0xbfe8ff,0xffe9a6],vitesse:[0,8],vie:[1,2],taille:[.08,.2],frottement:1,retrecir:false,boucle:(p,k)=>{p.s.alpha=Math.sin(Math.PI*k);}});
 }
 
@@ -91,8 +121,8 @@ function creerUnite(u){
  const barres=new PIXI.Graphics(),bulle=new PIXI.Graphics();bulle.alpha=0;
  c.addChild(lueurSol,ombre,corps,bulle,barres);
  terrain.addChild(c);
- const boss=/^boss/.test(u.hero.id||'');
- return {u,c,s,blanc,corps,ombre,lueurSol,barres,bulle,boss,ressort:new Ressort(240,10),penche:new Ressort(120,9),pv:u.hp,trainee:u.hp,bouclierVu:0,phase:Math.random()*6,ko:false,deplace:false,cote:u.side};
+ const boss=estBoss(u.hero),colosse=/^raid-/.test(u.hero.id||'');
+ return {u,c,s,blanc,corps,ombre,lueurSol,barres,bulle,boss,colosse,ressort:new Ressort(240,10),penche:new Ressort(120,9),pv:u.hp,trainee:u.hp,bouclierVu:0,phase:Math.random()*6,ko:false,deplace:false,cote:u.side};
 }
 function placer(){
  const {W,H,C}=vue;
@@ -109,7 +139,7 @@ function placer(){
    const xs=rang.length===1?[.5]:rang.length===2?[.3,.7]:[.18,.5,.82];
    rang.forEach((U,j)=>{
     U.x=zx+zw*xs[j];U.y=H*ys[i];
-    const hauteur=(cote==='ally'?(i?.255:.27):(i?.2:.225))*base*(U.boss?1.75:1);
+    const hauteur=(cote==='ally'?(i?.255:.27):(i?.2:.225))*base*(U.colosse?2.15:U.boss?1.75:1);
     U.k=hauteur/U.s.texture.height;
     U.c.position.set(U.x,U.y);U.c.zIndex=U.y;
     U.ombre.scale.set(U.k*1.7,U.k*1.7);U.lueurSol.scale.set(U.k*5.2,U.k*1.7);U.lueurSol.y=2;
@@ -122,7 +152,7 @@ function dessinerBarres(U,force){
  const u=U.u,l=Math.max(44,Math.min(74,U.hauteur*.58)),y=-U.hauteur*.9-6;
  if(!force&&Math.abs(U.pv-U.dernierPv)<.5&&Math.abs(U.trainee-U.derniereTrainee)<.5&&U.bouclierVu===u.shield&&U.derniereEnergie===u.energy)return;
  U.dernierPv=U.pv;U.derniereTrainee=U.trainee;U.bouclierVu=u.shield;U.derniereEnergie=u.energy;
- const g=U.barres.clear();if(U.ko)return;
+ const g=U.barres.clear();if(U.ko||U.boss&&U.cote==='enemy')return;
  g.roundRect(-l/2-2,y-2,l+4,11,4).fill({color:0x120a1d,alpha:.85});
  g.roundRect(-l/2,y,l*Math.max(0,U.trainee/u.maxHp),7,3).fill(0xfff0b0);
  g.roundRect(-l/2,y,l*Math.max(0,U.pv/u.maxHp),7,3).fill(U.cote==='ally'?0x58d66a:0xf0564a);
@@ -238,8 +268,24 @@ async function bandeau(U,nom){
  horloge.echelle=echelleAvant;
 }
 
+/* ---------------- Phase 2 des colosses ---------------- */
+async function phase2(U){
+ if(!U)return;
+ const {H,C}=vue;jouer('gong');jouer('explosion',{retard:.15});
+ const avant=horloge.echelle;horloge.echelle=.15;
+ const rouge=new PIXI.Graphics().rect(0,0,vue.W,H).fill(0xd9302a);rouge.alpha=0;rouge.blendMode='add';surCouche.addChild(rouge);
+ U.lueurSol.tint=0xff3a2a;U.s.tint=0xffc8c0;U.ressort.pousser(3.4);secouer(14);ondeDeChoc(centre(U).x,centre(U).y);
+ effets.emettre({x:centre(U).x,y:centre(U).y,n:60,texture:tex.etincelle,couleurs:[0xffffff,0xff7a3d,0xd9302a],vitesse:[200,520],vie:[.6,1.2],taille:[.3,.7],frottement:.93});
+ const a=el('div',{class:'annonce rouge'},el('strong',{class:'titre-or'},'Phase 2 !'),el('small',{},U.u.hero.name+' entre en furie : attaque +25 %'));
+ $('#ecran-combat').append(a);
+ a.animate([{scale:2.4,opacity:0},{scale:.95,opacity:1,offset:.5},{scale:1,opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});
+ await animer(1400,k=>{rouge.alpha=Math.sin(Math.PI*Math.min(1,k*2))*.28;},{reel:true});
+ await a.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'}).finished;a.remove();rouge.destroy();
+ horloge.echelle=avant;
+}
+
 /* ---------------- Déroulé ---------------- */
-function instantane(){const m=new Map();for(const u of b.units)m.set(u.key,{hp:u.hp,shield:u.shield,energy:u.energy});return m;}
+function instantane(){const m=new Map();for(const u of b.units)m.set(u.key,{hp:u.hp,shield:u.shield,energy:u.energy,enraged:!!u.enraged});return m;}
 function choisirCible(u,action){
  const t=regles.combat.targets(b,u,action);if(!t.length)return null;
  if(action==='attack')return t[0];
@@ -261,6 +307,7 @@ async function boucle(j){
   const info=analyser(avant,acteur);
   for(const t of info.cibles)if(t.perte>0&&acteur.side==='ally')degats.set(acteur.key,(degats.get(acteur.key)||0)+t.perte);
   await jouerAction(info,ultime||action==='skill'&&acteur.side==='ally');
+  for(const u of b.units)if(u.enraged&&!avant.get(u.key)?.enraged&&u.hp>0)await phase2(unites.get(u.key));
   majPortraits();
   await attendre(70);
  }
@@ -281,7 +328,7 @@ async function jouerAction({A,kind,cibles},ultimeJoueur){
  const pal=elementDe(A.u.hero).couleurs,role=A.u.hero.role,principale=cibles[0]?.U;
  const competence=kind!=='hit';
  if(competence&&(A.cote==='ally'||A.boss)){
-  const nom=A.cote==='ally'&&herosParId(A.u.hero.id)?regles.heros.stats(A.u.hero.id,etat.profil).active[0]:COMPETENCES[role]||'Compétence';
+  const nom=A.cote==='ally'&&herosParId(A.u.hero.id)?regles.heros.stats(A.u.hero.id,etat.profil).active[0]:MECANIQUES[A.u.hero.mechanic]||COMPETENCES[role]||'Compétence';
   await bandeau(A,nom);
  }else if(competence){A.ressort.pousser(2);nombreFlottant(A,'!',{couleur:0xffd85e,grand:true});await attendre(180);}
  if(kind==='heal'){
@@ -374,9 +421,10 @@ function dessinerInterface(){
  ecran.replaceChildren(
   el('div',{class:'combat-haut'},
    el('button',{type:'button',class:'btn-rond','aria-label':'Pause',html:icone('pause'),onclick:()=>{jouer('tap');mettrePause(true);}}),
-   el('div',{class:'nom-etape'},el('small',{},`Chapitre ${etape.chapter} · ${etape.chapter}-${etape.level}`),etape.name),
+   el('div',{class:'nom-etape'},el('small',{},rencontre.sous),rencontre.titre),
    el('button',{type:'button',class:'btn-petit','data-auto':'','aria-pressed':auto?'true':'false',title:'Ultimes automatiques',onclick:e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',auto);jouer('tap');majPortraits();}},'AUTO'),
    el('button',{type:'button',class:'btn-petit','data-vitesse':'',onclick:e=>{vitesse=vitesse===1?2:vitesse===2?3:1;horloge.echelle=vitesse;e.currentTarget.textContent='×'+vitesse;jouer('tap');}},'×'+vitesse)),
+  ...(()=>{const boss=b.units.find(u=>u.side==='enemy'&&estBoss(u.hero));return boss?[el('div',{class:'barre-boss','data-boss':boss.key},el('div',{class:'nom'},el('b',{},boss.hero.name),el('span',{class:'phase'},boss.hero.mechanic?'Phase 1':'')),el('div',{class:'pv'},el('i',{class:'trainee'}),el('i',{class:'vie'}),el('span',{class:'pc'},'100 %')))]:[];})(),
   el('div',{class:'portraits'},...allies.map(u=>{
    const e2=ELEMENTS[u.hero.element]||ELEMENTS.Terre;
    return el('button',{type:'button',class:'portrait','data-unite':u.key,style:{'--el':e2.css},'aria-label':u.hero.name+' : ultime',onclick:()=>demanderUltime(u.key)},
@@ -386,6 +434,8 @@ function dessinerInterface(){
  majPortraits();
 }
 function majPortraits(){
+ const bb=document.querySelector('#ecran-combat .barre-boss');
+ if(bb){const u=b.units.find(x=>x.key===bb.dataset.boss);if(u){const pc=Math.max(0,u.hp/u.maxHp*100);bb.querySelector('.vie').style.width=pc+'%';bb.querySelector('.trainee').style.width=pc+'%';bb.querySelector('.pc').textContent=Math.ceil(pc)+' %';if(u.enraged){bb.classList.add('furie');bb.querySelector('.phase').textContent='Phase 2';}}}
  for(const n of document.querySelectorAll('#ecran-combat .portrait')){
   const u=b.units.find(x=>x.key===n.dataset.unite);if(!u)continue;
   n.querySelector('.pv i').style.width=(u.hp/u.maxHp*100)+'%';n.querySelector('.en i').style.width=u.energy+'%';
@@ -405,7 +455,7 @@ function mettrePause(oui){
  horloge.echelle=0;
  ecran.append(el('div',{class:'combat-pause'},el('div',{class:'panneau'},el('h3',{class:'titre-or'},'Pause'),
   el('button',{type:'button',class:'btn btn-or',onclick:()=>{jouer('tap');mettrePause(false);}},'Reprendre'),
-  el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');pause=false;allerA('campagne',{etape:etape.id});}},'Abandonner'))));
+  el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');pause=false;rencontre.carte();}},'Abandonner'))));
 }
 
 /* ---------------- Conclusion ---------------- */
@@ -415,7 +465,9 @@ async function conclure(j){
  await attendre(950,{reel:true});
  if(j!==jeton)return;
  horloge.echelle=1;
- const r=regles.campagne.settle(etat.profil,etape.id,b);
+ const r=rencontre.regler(etat.profil,b);
+ // Comme dans l'interface classique : chaque victoire compte pour les missions du jour.
+ if(r.ok&&victoire){missionRecord(r.next,'wins');if(rencontre.mission)missionRecord(r.next,rencontre.mission);}
  if(r.ok)enregistrer(r.next);else toast(r.error,{type:'erreur'});
  const {H,C}=vue;
  const rayons=new PIXI.Sprite(tex.rayons);rayons.anchor.set(.5);rayons.blendMode='add';rayons.tint=victoire?0xffc94a:0x8a77a8;rayons.position.set(C.x+C.w/2,H*.4);rayons.scale.set(0);rayons.alpha=.38;
@@ -434,9 +486,9 @@ async function conclure(j){
  afficherResultat(victoire,r);
 }
 function afficherResultat(victoire,r){
- const ecran=$('#ecran-combat');ecran.querySelector('.portraits')?.remove();ecran.querySelector('.combat-haut')?.remove();
+ const ecran=$('#ecran-combat');for(const sel of ['.portraits','.combat-haut','.barre-boss'])ecran.querySelector(sel)?.remove();
  const mvpCle=[...degats.entries()].sort((a,c)=>c[1]-a[1])[0]?.[0],mvp=b.units.find(u=>u.key===mvpCle);
- const suivante=regles.campagne.get(etape.id+1),peutSuivre=victoire&&suivante&&regles.campagne.unlocked(etat.profil,suivante.id);
+ const suivante=victoire?rencontre.suivante():null,peutSuivre=!!suivante;
  const item=r.itemId&&regles.equipement.catalog?.find?.(x=>x.id===r.itemId)||(r.itemId?equipmentCatalog().find(x=>x.id===r.itemId):null);
  const etoiles=el('div',{class:'etoiles-res'},...[0,1,2].map(i=>el('span',{class:i<(r.stars||0)?'':'vide'},'★')));
  const butin=victoire?el('div',{class:'butin'},
@@ -450,9 +502,9 @@ function afficherResultat(victoire,r){
   butin,
   victoire?null:el('p',{class:'conseil'},'Monte le niveau de tes héros ou invoque de nouveaux alliés, puis retente ta chance !'),
   el('div',{class:'ligne-actions'},
-   el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');allerA('campagne',{etape:peutSuivre?suivante.id:etape.id});}},'Carte'),
+   el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');rencontre.carte(suivante);}},'Carte'),
    victoire?null:el('button',{type:'button',class:'btn btn-laque',onclick:()=>{jouer('tap');allerA('heros');}},'Héros'),
-   el('button',{type:'button',class:'btn btn-or',onclick:()=>{jouer('ouvrir');allerA('combat',{etape:peutSuivre?suivante.id:etape.id});}},peutSuivre?'Suivant':'Réessayer'))
+   el('button',{type:'button',class:'btn btn-or','data-action':peutSuivre?'suivant':'rejouer',onclick:()=>{jouer('ouvrir');allerA('combat',suivante||params0);}},peutSuivre?'Suivant':'Réessayer'))
  );
  ecran.append(panneau);
  const titre=panneau.querySelector('.titre-or');
