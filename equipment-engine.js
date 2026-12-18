@@ -8,18 +8,21 @@ function equipmentCatalog(){return [
  {id:'moon-pendant',name:'Pendentif lunaire',slot:'accessory',rarity:'SR',bonus:{spd:10,hp:100}},
  {id:'celestial-sword',name:'Épée céleste',slot:'weapon',rarity:'SSR',bonus:{atk:65}},
  {id:'dragon-armor',name:'Armure du dragon',slot:'armor',rarity:'SSR',bonus:{hp:420,def:38}},
- {id:'star-talisman',name:'Talisman stellaire',slot:'accessory',rarity:'SSR',bonus:{spd:18,hp:180}}
+ {id:'star-talisman',name:'Talisman stellaire',slot:'accessory',rarity:'SSR',bonus:{spd:18,hp:180}},
+ {id:'oni-blade',name:'Lame de l’Oni',slot:'weapon',rarity:'SSR',bonus:{atk:82}},
+ {id:'jade-shell',name:'Carapace ancestrale',slot:'armor',rarity:'SSR',bonus:{hp:520,def:48}},
+ {id:'eclipse-seal',name:'Sceau de l’éclipse',slot:'accessory',rarity:'SSR',bonus:{spd:22,hp:220}}
  ];}
 function normalizeEquipment(p,owned){
  const catalog=equipmentCatalog(),items={},equipped={},used={};
  const raw=p.inventory&&typeof p.inventory==='object'?p.inventory:{'bamboo-blade':1,'linen-robe':1,'jade-charm':1};
  for(const item of catalog){const n=raw[item.id];if(Number.isSafeInteger(n)&&n>0)items[item.id]=n;}
  for(const heroId of Object.keys(owned)){const slots={};for(const slot of ['weapon','armor','accessory']){const id=p.equipped?.[heroId]?.[slot];const item=catalog.find(x=>x.id===id&&x.slot===slot);if(item&&(used[id]||0)<(items[id]||0)){slots[slot]=id;used[id]=(used[id]||0)+1;}}equipped[heroId]=slots;}
- return {inventory:items,equipped};
+ return {inventory:items,equipped,...normalizeForge(p,items)};
 }
 function equipmentBonuses(p,heroId){
  const result={hp:0,atk:0,def:0,spd:0};
- for(const id of Object.values(p.equipped?.[heroId]||{})){const item=equipmentCatalog().find(x=>x.id===id);if(item)for(const [k,v] of Object.entries(item.bonus))result[k]+=v;}
+ for(const id of Object.values(p.equipped?.[heroId]||{})){const item=equipmentCatalog().find(x=>x.id===id);if(item)for(const [k,v] of Object.entries(forgedBonus(item,p)))result[k]+=v;}
  return result;
 }
 function createEquipmentSystem(normalize){
