@@ -556,6 +556,58 @@ try {
   assert.deepEqual(errors,[],'Aucune exception pendant le parcours de découverte');
  }finally{await onboardingContext.close();}
  console.log('Première invocation, formation et collection OK');
+ // Refonte : interface vivante et combat vivant, animations actives, dans un contexte jetable.
+ const vivantContext=await browser.newContext({viewport:{width:390,height:844}});
+ try{
+  await vivantContext.addInitScript(()=>{if(!localStorage.getItem('dumpling-legends.profile.v1'))localStorage.setItem('dumpling-legends.profile.v1',JSON.stringify({name:'Test',coins:10000,gems:3000,owned:{bao:1,miso:1,nori:1,suki:1,yuzu:1},team:['bao','miso','nori','suki','yuzu']}));});
+  const p=await vivantContext.newPage(),errors=[],failed=[],dialogs=[];
+  p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(baseURL))failed.push(r.url());});
+  p.on('dialog',d=>{dialogs.push(d.message());d.dismiss();});
+  await p.goto(baseURL);
+  await p.locator('#title-screen [data-dialog="settings"]').click();await p.locator('#setting-fullscreen').uncheck();
+  assert.equal(await p.locator('#setting-motion').isChecked(),false,'Animations actives pour ce parcours');
+  assert.equal(await p.locator('#setting-sound').isChecked(),true,'Effets sonores proposés');
+  await p.locator('#settings-close').click();
+  await p.locator('#play').click();const village=p.locator('#village-screen');await village.waitFor({state:'visible'});
+  assert.equal(await village.locator('.dl-lanternes .dl-lanterne').count(),7,'Lanternes du village');
+  assert.equal(await village.locator('.dl-lanternes').evaluate(el=>getComputedStyle(el).pointerEvents),'none','Lanternes sans capter les clics');
+  await assertVillageComposition(village,{width:390,height:844,motion:true});
+  assert.equal(await p.locator('#global-nav [data-dialog="summon"] .dl-pastille').count(),1,'Pastille d’invocation avec 3 000 cristaux');
+  assert.equal(await p.locator('#global-nav [data-dialog="summon"]').textContent(),'Invocation','Pastille sans texte ajouté');
+  await p.locator('#global-nav [data-dialog="heroes"]').click();await p.locator('#open-team').click();
+  const teamButtons=await p.locator('#team-view button:visible').allTextContents();
+  assert.ok(!teamButtons.some(t=>['Campagne','Donjons','Raids'].includes(t.trim())),'Écran Équipe sans raccourcis en double : '+JSON.stringify(teamButtons));
+  await p.locator('#team-campaign').click();await p.locator('#campaign-screen').waitFor({state:'visible'});
+  assert.match(await p.locator('#campaign-stage-reward').textContent(),/212 pièces.*30 cristaux/,'Texte des gains conservé pour les lecteurs d’écran');
+  assert.deepEqual(await p.locator('#campaign-stage-reward + .dl-gains .dl-gain').evaluateAll(n=>n.map(x=>x.dataset.gain)),['pieces','cristaux','objet'],'Gains en pictogrammes');
+  await p.locator('#campaign-enter').click();await p.locator('#battle-mode').selectOption('auto');
+  assert.equal(await p.evaluate(()=>profile.campaign.clears[1]||0),0);
+  await p.locator('#battle-start').click();
+  // Quitter pendant l'instant du K.-O. enregistre d'abord le résultat, sans demande de confirmation.
+  await p.waitForFunction(()=>battle&&battle.status!=='running',null,{timeout:30000,polling:'raf'});
+  assert.equal(await p.locator('#battle-result').isHidden(),true,'Dernier coup visible avant le résultat');
+  await p.locator('#battle-back').click();
+  await p.locator('#campaign-screen').waitFor({state:'visible'});
+  assert.deepEqual(dialogs,[],'Aucune confirmation : résultat déjà enregistré');
+  assert.equal(await p.evaluate(()=>profile.campaign.clears[1]),3,'Victoire enregistrée malgré la sortie immédiate');
+  // Second combat : bandeau de compétence, particules, puis écran de résultat animé.
+  await p.locator('#campaign-enter').click();await p.locator('#battle-mode').selectOption('auto');await p.locator('#battle-start').click();
+  // Fixture visuelle : énergie pleine pour déclencher une compétence ; aucune règle ni sauvegarde modifiée.
+  await p.evaluate(()=>battle.units.filter(u=>u.side==='ally').forEach(u=>{u.energy=100;}));
+  await p.locator('#battle-live .dl-coupe').waitFor({state:'attached',timeout:10000});
+  const canvas=await p.locator('#battle-live .dl-particules').evaluate(c=>({pointer:getComputedStyle(c).pointerEvents,width:c.getBoundingClientRect().width,arena:c.parentElement.clientWidth}));
+  assert.equal(canvas.pointer,'none','Particules sans capter les clics');assert.ok(Math.abs(canvas.width-canvas.arena)<=1,'Particules à la largeur de l’arène');
+  assert.ok(await p.locator('.battle-arena').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Arène animée sans débordement horizontal');
+  await p.locator('#battle-live .dl-coupe').waitFor({state:'detached',timeout:10000});
+  await p.locator('#battle-result').waitFor({state:'visible',timeout:30000});
+  assert.equal(await p.locator('#battle-result-title').textContent(),'Victoire !');
+  assert.equal(await p.locator('#battle-result .result-emblem').textContent(),'✦');
+  assert.equal(await p.locator('#battle-result .dl-rayons').isVisible(),true,'Rayons de victoire');
+  assert.equal(await p.locator('#battle-rating').textContent(),'★★★','Étoiles animées sans changer la note');
+  assert.ok(await p.locator('#battle-result').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Résultat animé sans débordement horizontal');
+  assert.deepEqual(errors,[],'Aucune exception avec les animations');assert.deepEqual(failed,[],'Ressources HTTP manquantes');
+ }finally{await vivantContext.close();}
+ console.log('Interface et combat vivants OK');
  const fallbackContext=await browser.newContext({viewport:{width:390,height:844}});
  const fallbackPage=await fallbackContext.newPage();
  const blocked=[];

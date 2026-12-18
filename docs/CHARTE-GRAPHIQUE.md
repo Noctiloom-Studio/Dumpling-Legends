@@ -65,3 +65,14 @@ Formations opposées en quinconce en portrait comme en paysage. Jauges au-dessus
 
 ### DL-05 — Terrasse de combat
 Première référence : région lanternes uniquement. Lointain HD réemployé, sol original et premier plan séparés (`assets/arenas/`), points de contact des héros sur la terrasse, parallaxe lente avec pause et mouvement réduit. Conserver les autres décors jusqu’à validation de cette composition.
+
+
+## Refonte AFK — décembre 2026
+
+Couche `refonte.css` chargée après `dumpling.css` ; la retirer (avec `app-interface.js` et `app-combat-vivant.js`) rétablit l’interface précédente.
+
+- Couleurs : nuit `#160f25`, laque prune `#2b1940`, or de lanterne `#f0c062`, crème `#fff1d6`, rouge torii `#d9483b` réservé aux pastilles, contour prune `#3b1d46`.
+- Polices : Lilita One (titres, boutons, chiffres) et Nunito (texte), hébergées dans `assets/fonts/` (SIL OFL 1.1). Jeton `--dl-police-titre` ; Lilita n’a qu’une graisse, la synthèse du gras est désactivée.
+- Titres d’écran : remplissage doré en dégradé, contour prune, comme le logo. Actions principales dorées en relief, actions secondaires laque prune ; les deux s’enfoncent à la pression.
+- Pastille rouge : un cadeau, une mission ou une invocation ×10 attend le joueur.
+- Combat : respiration des sprites, élan, impact, particules de l’élément, bandeau de compétence, K.-O. écrasé, résultat animé. Aucune animation avec « Réduire les animations » ou la préférence système.
