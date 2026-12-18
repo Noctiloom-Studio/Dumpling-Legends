@@ -115,9 +115,11 @@ assert.ok(totalArtBytes<=7*1024*1024,'Budget des illustrations actives : 7 Mio')
  const orphelins=webpAssets.filter(p=>p.startsWith('assets/arenes/')&&!Object.values(arenes).some(a=>a.calques?.some(k=>k.src===p)));
  assert.deepEqual(orphelins,[],'Calques d’arène inutilisés');
 }
-// Icônes vectorielles : chaque nom de jeu/icones.js a son SVG autonome.
+// Icônes en pixel art HD : chaque nom de jeu/icones.js a son PNG transparent de 256 × 256 (grille de 64 agrandie ×4).
 {
  const noms=JSON.parse(/NOMS=(\[[^\]]*\])/.exec(fs.readFileSync('jeu/icones.js','utf8'))[1]);
- for(const n of noms){const f='assets/ui/icones/'+n+'.svg';assert.ok(fs.existsSync(f),'Icône absente : '+f);const t=fs.readFileSync(f,'utf8');assert.ok(t.startsWith('<svg')&&t.includes('viewBox="0 0 64 64"')&&!/<script|href="http/i.test(t),'Icône invalide : '+f);}
+ for(const n of noms){const f='assets/ui/icones/'+n+'.png';assert.ok(fs.existsSync(f),'Icône absente : '+f);const b=fs.readFileSync(f);
+  assert.ok(b.readUInt32BE(0)===0x89504e47&&b.readUInt32BE(16)===256&&b.readUInt32BE(20)===256&&b[25]===6,'Icône PNG RGBA 256 × 256 attendue : '+f);}
+ assert.deepEqual(fs.readdirSync('assets/ui/icones').filter(f=>!noms.includes(f.replace(/\.png$/,''))),[],'Icônes inutilisées');
 }
 console.log('Audit WebP :',activeWebp.length,'images,',sprites,'sprites transparents,',totalArtBytes,'octets');

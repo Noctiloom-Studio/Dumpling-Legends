@@ -1,8 +1,7 @@
-"""Icônes de l'interface en vectoriel HD : python3 outils/icones/dessiner.py
+"""Dessins des icônes de l'interface (formes de base, repère 64 × 64), transformés en pixel art HD par pixeliser.py.
 
-Écrit assets/ui/icones/<nom>.svg. Style commun : silhouette franche cernée de prune (comme les héros),
-matières en dégradé éclairé par le haut, reflet blanc en haut à gauche, accents dorés.
-Chaque fichier est autonome (ses dégradés ont un préfixe propre) et reste net à toutes les tailles.
+Langage des héros : silhouette franche cernée de prune, matières éclairées par le haut, laque rouge et or,
+ornements du jeu (nuages porte-bonheur, nœuds chinois, houppes). Lancer : python3 outils/icones/pixeliser.py
 """
 import os
 
@@ -84,29 +83,56 @@ def aventure(i):
     i.reflet(p('M13 17 L24 13.5 L24 22 L13 25 Z'), .35)
 
 
+def pompon(i, x, y, longueur=12, cordon='#b42430'):
+    """Cordon rouge, perle dorée et houppe : l'ornement des héros."""
+    i.brut(f'<path d="M{x} {y} V{y+longueur*.45}" stroke="{TRAIT}" stroke-width="3.4" stroke-linecap="round"/><path d="M{x} {y} V{y+longueur*.45}" stroke="{cordon}" stroke-width="1.6" stroke-linecap="round"/>')
+    i.forme(f'<circle cx="{x}" cy="{y+longueur*.5}" r="{longueur*.17+1}"/>', 'or', radial=True, trait=1.6)
+    i.forme(f'<path d="M{x-longueur*.18} {y+longueur*.62} L{x+longueur*.18} {y+longueur*.62} L{x+longueur*.3} {y+longueur} L{x-longueur*.3} {y+longueur} Z"/>', 'rouge', trait=1.6)
+
+
+def nuage_dore(i, x, y, s=1., couleur='#f8d66a'):
+    """Nuage porte-bonheur (xiangyun) : deux volutes dorées."""
+    d = f'M{x-7*s} {y+2*s} C{x-9*s} {y-3*s} {x-3*s} {y-5*s} {x-1*s} {y-1*s} C{x} {y-6*s} {x+7*s} {y-6*s} {x+7*s} {y-1*s} C{x+7*s} {y+2*s} {x+3*s} {y+3*s} {x+2*s} {y} M{x-7*s} {y+2*s} H{x+9*s}'
+    i.brut(f'<path d="{d}" fill="none" stroke="{TRAIT}" stroke-width="{2.6*s+1.2}" stroke-linecap="round" stroke-linejoin="round"/>')
+    i.brut(f'<path d="{d}" fill="none" stroke="{couleur}" stroke-width="{1.4*s+.4}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def noeud_chinois(i, x, y, r=7):
+    """Nœud chinois rouge : losange tressé et deux boucles."""
+    i.forme(f'<path d="M{x} {y-r} L{x+r} {y} L{x} {y+r} L{x-r} {y} Z"/>', 'rouge', trait=2)
+    i.brut(f'<path d="M{x-r*.5} {y-r*.5} L{x+r*.5} {y+r*.5} M{x+r*.5} {y-r*.5} L{x-r*.5} {y+r*.5}" stroke="#ffb08a" stroke-width="1.2"/>')
+    for sg in (-1, 1):
+        i.forme(f'<circle cx="{x+sg*r*1.25}" cy="{y-r*.3}" r="{r*.45}"/>', 'rouge', trait=1.8)
+
+
 def cadeau(i):
-    i.forme('<rect x="11" y="27" width="42" height="27" rx="4"/>', 'rouge')
-    i.forme('<rect x="8" y="19" width="48" height="11" rx="4"/>', 'rouge')
-    i.forme('<rect x="28" y="19" width="8" height="35"/>', 'or', trait=2.4)
-    i.forme(p('M32 19 C24 6 12 10 16 17 C18 20 26 20 32 19 Z'), 'or')
-    i.forme(p('M32 19 C40 6 52 10 48 17 C46 20 38 20 32 19 Z'), 'or')
-    i.reflet('<rect x="12" y="21" width="13" height="3" rx="1.5"/>', .55)
-    i.reflet('<rect x="14" y="30" width="4" height="16" rx="2"/>', .3)
+    # Boîte laquée rouge, bande dorée, nœud chinois et houppes.
+    i.forme('<rect x="10" y="26" width="44" height="30" rx="3"/>', 'rouge')
+    i.forme('<rect x="7" y="19" width="50" height="11" rx="3"/>', 'rouge')
+    i.forme('<rect x="28" y="19" width="8" height="37"/>', 'or', trait=2.2)
+    i.forme('<rect x="7" y="27" width="50" height="3"/>', 'or', trait=0)
+    nuage_dore(i, 19, 42, .8)
+    nuage_dore(i, 45, 42, .8)
+    noeud_chinois(i, 32, 15, 7)
+    pompon(i, 26, 19, 12)
+    pompon(i, 38, 19, 12)
+    i.reflet('<rect x="10" y="21" width="12" height="2.4" rx="1.2"/>', .3)
 
 
 def coffre(i):
-    # Coffre entrouvert : bois rouge, ferrures dorées, lueur du butin.
-    i.brut('<ellipse cx="32" cy="24" rx="22" ry="8" fill="#ffe68a" opacity=".55"/>')
+    # Coffre laqué entrouvert : ferrures dorées, nuages porte-bonheur, lueur du butin.
+    i.brut('<ellipse cx="32" cy="24" rx="22" ry="8" fill="#ffe68a" opacity=".5"/>')
     i.forme(p('M10 30 L54 30 L54 56 Q32 60 10 56 Z'), 'bois')
     i.forme(p('M8 30 C8 14 20 10 32 10 C44 10 56 14 56 30 Z'), 'rouge')
-    i.forme('<rect x="6" y="27" width="52" height="7" rx="3"/>', 'or', trait=2.4)
-    for x in (14, 46):
-        i.forme(f'<rect x="{x-3}" y="12" width="6" height="45" rx="2"/>', 'or', trait=2)
+    nuage_dore(i, 32, 20, .9)
+    i.forme('<rect x="6" y="27" width="52" height="7" rx="3"/>', 'or', trait=2.2)
+    for x in (12, 52):
+        i.forme(f'<path d="M{x-5} 34 H{x+5} V40 L{x} 44 L{x-5} 40 Z"/>' if x < 30 else f'<path d="M{x-5} 34 H{x+5} V40 L{x} 44 L{x-5} 40 Z"/>', 'or', trait=1.8)
     i.forme(p('M27 34 H37 V44 Q32 48 27 44 Z'), 'or', trait=2.2)
     i.brut('<circle cx="32" cy="39" r="2" fill="#5a2e12"/>')
-    i.forme('<circle cx="22" cy="22" r="4"/>', 'or', radial=True, trait=1.6)
-    i.forme('<circle cx="40" cy="20" r="3.4"/>', 'or', radial=True, trait=1.6)
-    i.reflet(p('M12 27 C12 18 20 14 28 13.5 C22 16 17 20 16 27 Z'), .5)
+    pompon(i, 32, 46, 11)
+    i.forme('<circle cx="22" cy="24" r="3.4"/>', 'or', radial=True, trait=1.4)
+    i.forme('<circle cx="43" cy="23" r="3"/>', 'or', radial=True, trait=1.4)
     i.forme(p('M52 6 l2 4.5 l4.5 2 l-4.5 2 l-2 4.5 l-2 -4.5 l-4.5 -2 l4.5 -2 Z'), 'or', trait=1.2)
 
 
@@ -243,8 +269,10 @@ def heros(i):
 
 def invocation(i):
     # Orbe d'invocation sur un socle doré, tourbillon intérieur.
-    i.forme(p('M16 58 L20 46 L44 46 L48 58 Z'), 'or')
-    i.forme('<circle cx="32" cy="28" r="20"/>', 'violet', radial=True)
+    for (x, r) in ((20, -.5), (44, .5), (32, 0)):
+        i.forme(f'<path d="M32 58 C{x-10} 54 {x-8} 44 {x} 42 C{x+8} 44 {x+10} 54 32 58 Z"/>', 'rose', trait=2.2)
+    i.forme('<rect x="16" y="54" width="32" height="6" rx="3"/>', 'or', trait=2.2)
+    i.forme('<circle cx="32" cy="28" r="19"/>', 'violet', radial=True)
     i.brut('<path d="M32 14 C42 14 46 24 40 30 C35 35 27 31 30 26" fill="none" stroke="#f4dcff" stroke-width="3.2" stroke-linecap="round"/>')
     i.brut('<path d="M32 42 C22 42 18 32 24 26 C29 21 37 25 34 30" fill="none" stroke="#b878f4" stroke-width="3.2" stroke-linecap="round"/>')
     i.reflet('<ellipse cx="24" cy="19" rx="6" ry="3.4" transform="rotate(-30 24 19)"/>', .8)
@@ -258,13 +286,18 @@ def menu(i):
 
 
 def missions(i):
-    i.forme('<rect x="12" y="8" width="40" height="50" rx="4"/>', 'parchemin')
-    i.forme('<rect x="8" y="5" width="48" height="8" rx="4"/>', 'bois', trait=2.6)
-    i.forme('<rect x="8" y="53" width="48" height="8" rx="4"/>', 'bois', trait=2.6)
-    for y in (22, 31, 40):
-        i.brut(f'<path d="M20 {y} H44" stroke="#a06a3a" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>')
-    i.brut(f'<path d="M30 38 L38 46 L58 22" fill="none" stroke="{TRAIT}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>')
-    i.brut('<path d="M30 38 L38 46 L58 22" fill="none" stroke="#7cd450" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+    # Rouleau de parchemin, baguettes laquées, sceau rouge validé.
+    i.forme('<rect x="12" y="8" width="38" height="48" rx="3"/>', 'parchemin')
+    i.forme('<rect x="8" y="5" width="46" height="7" rx="3.5"/>', 'rouge', trait=2.2)
+    i.forme('<rect x="8" y="52" width="46" height="7" rx="3.5"/>', 'rouge', trait=2.2)
+    for x in (6, 56):
+        i.forme(f'<circle cx="{x}" cy="8.5" r="3.4"/>', 'or', radial=True, trait=1.6)
+        i.forme(f'<circle cx="{x}" cy="55.5" r="3.4"/>', 'or', radial=True, trait=1.6)
+    for y in (19, 27, 35):
+        i.brut(f'<path d="M18 {y} H42" stroke="#8a5a30" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>')
+    i.forme('<rect x="34" y="34" width="20" height="20" rx="3" transform="rotate(-8 44 44)"/>', 'rouge', trait=2.4)
+    i.brut('<rect x="37" y="37" width="14" height="14" rx="2" transform="rotate(-8 44 44)" fill="none" stroke="#ffb08a" stroke-width="1.2"/>')
+    i.brut('<path d="M38 44 L42 48 L50 38" fill="none" stroke="#fff6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
 def pause(i):
@@ -274,13 +307,16 @@ def pause(i):
 
 
 def piece(i):
-    # Pièce d'or ronde à trou carré.
-    i.forme('<circle cx="32" cy="32" r="25"/>', 'or', radial=True)
-    i.brut(f'<circle cx="32" cy="32" r="19" fill="none" stroke="#9a5a1e" stroke-width="2"/>')
-    i.forme('<rect x="25" y="25" width="14" height="14" rx="1.5"/>', remplissage='#5a2e12', trait=2.4)
-    for (x, y) in ((32, 17.5), (32, 46.5), (17.5, 32), (46.5, 32)):
-        i.brut(f'<circle cx="{x}" cy="{y}" r="2" fill="#9a5a1e"/>')
-    i.reflet(p('M14 26 A19 19 0 0 1 28 13 A22 22 0 0 0 18 28 Z'), .7)
+    # Pièce d'or ronde à trou carré, enfilée sur un cordon rouge noué.
+    i.brut(f'<path d="M32 32 C40 40 46 46 52 50" fill="none" stroke="{TRAIT}" stroke-width="4.2" stroke-linecap="round"/><path d="M32 32 C40 40 46 46 52 50" fill="none" stroke="#b42430" stroke-width="2.2" stroke-linecap="round"/>')
+    i.forme('<circle cx="29" cy="29" r="23"/>', 'or', radial=True)
+    i.brut('<circle cx="29" cy="29" r="17.5" fill="none" stroke="#9a5a1e" stroke-width="2"/>')
+    i.forme('<rect x="23" y="23" width="12" height="12" rx="1.2"/>', remplissage='#5a2e12', trait=2.2)
+    for (x, y) in ((29, 15.5), (29, 42.5), (15.5, 29), (42.5, 29)):
+        i.brut(f'<path d="M{x-2.4} {y} h4.8 M{x} {y-2.4} v4.8" stroke="#9a5a1e" stroke-width="1.6"/>')
+    noeud_chinois(i, 50, 48, 4.5)
+    pompon(i, 50, 52, 10)
+    i.reflet(p('M12 24 A17 17 0 0 1 24 12 A20 20 0 0 0 16 26 Z'), .4)
 
 
 def raid(i):
@@ -378,12 +414,14 @@ def role_soigneur(i):
 
 
 def sac(i):
-    i.forme(p('M14 30 C10 44 14 58 32 58 C50 58 54 44 50 30 C46 22 18 22 14 30 Z'), 'bois')
-    i.forme(p('M22 24 C20 16 26 10 32 12 C38 10 44 16 42 24 Z'), 'bois', trait=2.6)
-    i.forme('<rect x="18" y="22" width="28" height="7" rx="3.5"/>', 'or', trait=2.4)
-    i.forme('<circle cx="32" cy="42" r="6"/>', 'or', radial=True, trait=2.2)
-    i.brut('<path d="M29.5 42 h5 M32 39.5 v5" stroke="#9a5a1e" stroke-width="1.6"/>')
-    i.reflet(p('M18 34 C17 40 18 46 21 50 C19 44 19 38 21 33 Z'), .45)
+    # Bourse de soie brodée de nuages dorés, cordon serré et houppes.
+    i.forme(p('M14 32 C9 46 14 58 32 58 C50 58 55 46 50 32 C46 24 18 24 14 32 Z'), 'violet')
+    i.forme(p('M21 26 C17 18 22 10 27 14 C29 8 35 8 37 14 C42 10 47 18 43 26 Z'), 'violet', trait=2.4)
+    i.forme('<rect x="18" y="23" width="28" height="6" rx="3"/>', 'or', trait=2.2)
+    nuage_dore(i, 32, 43, 1.0)
+    pompon(i, 21, 27, 13)
+    pompon(i, 43, 27, 13)
+    i.reflet(p('M18 36 C17 42 18 47 21 51 C19 45 19 40 21 35 Z'), .3)
 
 
 def son(i):
@@ -406,11 +444,6 @@ DESSINS = {
 }
 
 if __name__ == '__main__':
-    os.makedirs(SORTIE, exist_ok=True)
-    for f in os.listdir(SORTIE):
-        if f.endswith('.png') or f.endswith('.svg'):
-            os.remove(os.path.join(SORTIE, f))
-    for nom, fn in DESSINS.items():
-        i = Icone(nom); fn(i)
-        open(os.path.join(SORTIE, nom + '.svg'), 'w').write(i.svg())
-    print(len(DESSINS), 'icônes')
+    # Les icônes du jeu sont produites en pixel art par pixeliser.py à partir de ces dessins.
+    import runpy
+    runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pixeliser.py'), run_name='__main__')
