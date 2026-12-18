@@ -30,7 +30,8 @@ Ce qui est commencé, imparfait ou à améliorer, par ordre d'importance.
 | 4 | Promotion sur `main` et kit d'installation | T-045, sur ordre du propriétaire | Propriétaire |
 | 5 | Refonte graphique | Les neuf chantiers de première passe et la navigation globale ont passé leurs contrôles. Phase HD engagée : décor, trois tuiles, sanctuaire, douze héros, douze équipements et sept paysages intégrés ; quatre donjons remplacés par des paysages 768 × 512 px sans cartouche ; trois colosses de raid HD intégrés ; cinq familles ordinaires HD intégrées ; trois boss de campagne HD intégrés ; effets de combat élémentaires et de raid intégrés ; audit technique final consigné dans docs/AUDIT-GRAPHIQUE.md ; nouveaux contrôles CI et validation visuelle sur appareils à confirmer. | ChatGPT |
 | 6 | Nouveau jeu : validation | Ressenti, fluidité et son à juger sur téléphone réel (rendu PixiJS/WebGL). Toute la base du jeu est désormais dans le nouveau jeu ; `classique.html` reste accessible depuis Réglages | Propriétaire |
-| 7 | Réglages de son | Musique et effets non mémorisés d’une session à l’autre : les mémoriser ajouterait une préférence à la sauvegarde (accord requis) | Propriétaire |
+| 7 | Icônes peintes | Les icônes actuelles (pixel art calculé) ne sont pas au niveau des héros : planches 3 × 3 à générer par le propriétaire avec les consignes fournies, puis `outils/icones/importer.py` (testé sur fonds transparent, blanc et vert ; fond vert déconseillé, il bave sur le jade) | Propriétaire / Claude |
+| 8 | Réglages de son | Musique et effets non mémorisés d’une session à l’autre : les mémoriser ajouterait une préférence à la sauvegarde (accord requis) | Propriétaire |
 
 ## Tests
 
